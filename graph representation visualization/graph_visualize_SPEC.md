@@ -140,3 +140,17 @@ Allow users to create coloring states containing conflicts. Do not automatically
 - Keep the exported data readable and properly formatted.
 - Allow users to copy the exported content to the clipboard or download it as a file.
 - Exporting data must not modify the current graph or coloring state.
+
+## Keyboard Editing and Graph Interaction (updated requirements)
+
+The following requirements define the keyboard editing and graph interaction behavior.
+
+- Display both matrices as two-dimensional list-like arrays, with outer brackets, bracketed rows, comma-separated entries, and visible row/column indices.
+- Entries must be directly editable by keyboard. Adjacency off-diagonal entries accept only integer 0 or 1; valid edits immediately update the symmetric entry, the orthogonal matrix, and the graph.
+- Only lower-triangle orthogonal entries are editable. Accept 1 for an edge and integer 2 or the display symbol * for don't care. Normalize 2 to * for display. Zero is permitted only on the locked diagonal. All upper-triangle entries remain locked at *.
+- Reject invalid matrix input without modifying the shared graph state. Mark invalid drafts; restore the last valid value on leaving the field. Escape restores the last valid value.
+- The coloring array in Representation A uses keyboard-editable numerical fields accepting only integers 0?3. Valid changes immediately update all three membership arrays and vertex colors. Invalid drafts never alter the coloring state.
+- Right-click opens the vertex color palette. Ordinary left-click must neither open the palette nor change a color. Keyboard palette activation remains available for accessibility.
+- Ctrl + left-click selects the first endpoint of an edge and visibly highlights that vertex. Ctrl + left-click on a second, distinct vertex adds the edge and immediately synchronizes both matrices. Clicking the same endpoint cannot create a self-loop; adding an existing edge cannot create duplicates. Complete the selection after a valid second endpoint, including an existing edge. Escape cancels selection; resizing or loading the example also clears selection.
+- Preserve dragging, manual coloring, conflict acceptance, exports, and all other unaffected functionality.
+- Increase font sizes and use darker text throughout the interface, including matrix entries, coloring fields, help text, and labels. Preserve responsive scrolling through 32 vertices.

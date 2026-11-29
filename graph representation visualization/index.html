@@ -41,17 +41,17 @@
       <section class="card graph-card" aria-labelledby="graph-title">
         <div class="card-heading"><div><h2 id="graph-title">Graph canvas</h2><p>Your graph, connected.</p></div><button id="reset-layout" class="button small secondary" title="Restore the circular layout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>Fit view</button></div>
         <div id="graph-surface" class="graph-surface">
-          <svg id="graph" viewBox="0 0 900 570" aria-labelledby="graph-svg-title graph-svg-description"><title id="graph-svg-title">Interactive graph</title><desc id="graph-svg-description">Drag vertices to arrange them. Right-click or activate a vertex to open its color palette.</desc><g id="edge-layer"></g><g id="node-layer"></g></svg>
+          <svg id="graph" viewBox="0 0 900 570" aria-labelledby="graph-svg-title graph-svg-description"><title id="graph-svg-title">Interactive graph</title><desc id="graph-svg-description">Drag vertices to arrange them. Right-click or keyboard-activate a vertex to open its color palette. Ctrl + left-click two vertices to add an edge.</desc><g id="edge-layer"></g><g id="node-layer"></g></svg>
           <span class="canvas-tag"><span class="status-dot"></span> LIVE PREVIEW</span>
         </div>
-        <div class="canvas-footer"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 10 9-5 1-2 5-3-15Z"/></svg>Drag to arrange <span class="footer-dot">·</span> Right-click to color</span><span id="canvas-size">6 vertices</span></div>
+        <div class="canvas-footer"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 10 9-5 1-2 5-3-15Z"/></svg>Drag to arrange <span class="footer-dot">·</span> Right-click to color</span><span id="edge-instruction" role="status">Ctrl + click two vertices to add an edge</span><span id="canvas-size">6 vertices</span></div>
       </section>
 
       <section class="card coloring-card" aria-labelledby="coloring-title">
         <div class="card-heading"><div><h2 id="coloring-title">Color assignments</h2><p>Three colors. Your choices.</p></div><span class="mini-badge">0–3</span></div>
         <div class="coloring-content">
           <div class="section-label"><span class="rep-letter">A</span><h3>Coloring array</h3></div>
-          <p class="small-note">Choose a color for each vertex. <span class="mono">0</span> is undetermined.</p>
+          <p class="small-note">Type an integer from 0 to 3 for each vertex. <span class="mono">0</span> is undetermined.</p>
           <div id="color-array" class="color-array" aria-label="Representation A coloring array"></div>
           <div class="section-label subset-heading"><span class="rep-letter rep-b">B</span><h3>Subset membership</h3></div>
           <p class="small-note">Toggle a bit to assign or remove a vertex.</p>
@@ -63,7 +63,7 @@
       </section>
     </div>
 
-    <div class="representation-heading"><div><h2>Two representations, one source of truth</h2><p>Click any editable entry to toggle its value. Changes appear everywhere, instantly.</p></div><span class="linked-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-8 3-2 2a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-2 2"/></svg>Bidirectionally linked</span></div>
+    <div class="representation-heading"><div><h2>Two representations, one source of truth</h2><p>Type directly into any editable array entry. Changes appear everywhere, instantly.</p></div><span class="linked-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-8 3-2 2a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-2 2"/></svg>Bidirectionally linked</span></div>
 
     <div class="matrix-grid">
       <section class="card matrix-card" aria-labelledby="adjacency-title"><div class="card-heading"><div class="matrix-heading"><span class="rep-letter large">A</span><div><h2 id="adjacency-title">Colored adjacency matrix</h2><p>Symmetric connections + a coloring array</p></div></div><span id="adjacency-size" class="mini-badge mono">6 × 6</span></div><div class="matrix-explanation"><span><b class="value-example active">1</b> Edge</span><span><b class="value-example">0</b> No edge</span><span class="locked-note">Diagonal locked at 0</span></div><div class="matrix-scroll" tabindex="0" role="region" aria-label="Adjacency matrix, scroll for more entries"><table id="adjacency-table" class="matrix-table" aria-label="Editable adjacency matrix"></table></div><div class="matrix-footer"><span class="tiny-lock" aria-hidden="true">↔</span> Editing (i, j) also updates (j, i).</div></section>

@@ -32,3 +32,4 @@ I have decided that I should have a spec for each separate part I want.
 ## Step 2: Program Visualization colored adjacency matrix and "orthogonal matrix" (frontend only)
 1 I wrote a spec with the help from AI: I have specified all details taht I want.
 2 Handed to AI to finish it
+3 Polished and revised it a bit.

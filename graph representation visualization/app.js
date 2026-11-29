@@ -9,6 +9,7 @@
   const dialog = $('export-dialog');
   let positions = [];
   let paletteVertex = null;
+  let edgeStart = null;
   let paletteTrigger = null;
   let drag = null;
   let suppressClick = false;
@@ -57,7 +58,7 @@
         const row = document.createElement('tr');
         const th = document.createElement('th');
         th.scope = 'row';
-        th.textContent = i;
+        th.textContent = `${i}: [`;
         row.append(th);
         for (let j = 0; j < state.n; j++) {
           const td = document.createElement('td');
@@ -69,8 +70,11 @@
             locked.setAttribute('aria-label', `Row ${i}, column ${j}: ${i === j ? '0, locked diagonal' : 'don’t care, locked upper triangle'}`);
             td.append(locked);
           } else {
-            const button = document.createElement('button');
-            button.type = 'button';
+            const button = document.createElement('input');
+            button.type = 'text';
+            button.inputMode = 'numeric';
+            button.autocomplete = 'off';
+            button.spellcheck = false;
             button.className = 'matrix-bit';
             button.dataset.kind = kind;
             button.dataset.i = i;
@@ -80,6 +84,12 @@
           row.append(td);
         }
         body.append(row);
+      }
+      for (const [i, row] of [...body.rows].entries()) {
+        const end = document.createElement('td');
+        end.className = 'array-end';
+        end.textContent = i === state.n - 1 ? ']' : '],';
+        row.append(end);
       }
       table.replaceChildren(head, body);
     }
@@ -93,16 +103,12 @@
       label.className = 'color-entry';
       const index = document.createElement('span');
       index.textContent = `v${i}`;
-      const select = document.createElement('select');
+      const select = document.createElement('input');
+      select.type = 'text';
+      select.inputMode = 'numeric';
+      select.autocomplete = 'off';
       select.dataset.vertex = i;
-      select.setAttribute('aria-label', `Color of vertex ${i}`);
-      for (let color = 0; color < 4; color++) {
-        const option = document.createElement('option');
-        option.value = color;
-        option.textContent = color;
-        option.label = `${color} · ${COLOR_NAMES[color]}`;
-        select.append(option);
-      }
+      select.setAttribute('aria-label', `Color of vertex ${i}, integer 0 to 3`);
       label.append(index, select);
       array.append(label);
     }
@@ -179,14 +185,18 @@
     for (const button of document.querySelectorAll('.matrix-bit')) {
       const { kind, i, j } = button.dataset;
       const value = kind === 'A' ? state.adjacency[i][j] : orthogonal[i][j];
-      button.textContent = value === 2 ? '*' : value;
+      button.value = value === 2 ? '*' : value;
+      button.setCustomValidity('');
+      button.setAttribute('aria-invalid', 'false');
       button.setAttribute('aria-pressed', String(value === 1));
       button.setAttribute('aria-label', `${kind === 'A' ? 'Adjacency' : 'Orthogonal'} row ${i}, column ${j}: ${value === 2 ? 'don’t care' : value}. Click to ${value === 1 ? 'remove' : 'add'} edge ${i}–${j}.`);
       button.title = `(${i}, ${j}) · ${value === 1 ? 'Remove edge' : 'Add edge'}`;
     }
-    for (const select of $('color-array').querySelectorAll('select')) {
+    for (const select of $('color-array').querySelectorAll('input')) {
       const color = state.colors[Number(select.dataset.vertex)];
       select.value = color;
+      select.setCustomValidity('');
+      select.setAttribute('aria-invalid', 'false');
       select.dataset.color = color;
       select.title = `Vertex ${select.dataset.vertex}: ${COLOR_NAMES[color]}`;
     }
@@ -230,6 +240,7 @@
 
   function rebuild() {
     closePalette(false);
+    clearEdgeSelection();
     buildMatrices();
     buildColorInputs();
     buildNodes();
@@ -306,22 +317,46 @@
     $('export-message').textContent = '';
   }
 
-  document.querySelectorAll('.matrix-table').forEach(table => table.addEventListener('click', event => {
-    const button = event.target.closest('.matrix-bit');
-    if (!button) return;
-    const i = Number(button.dataset.i);
-    const j = Number(button.dataset.j);
-    if (button.dataset.kind === 'A') state.setEdge(i, j, 1 - state.adjacency[i][j]);
-    else state.setOrthogonal(i, j, state.adjacency[i][j] ? 2 : 1);
+  function editValue(input) {
+    const raw = input.value.trim();
+    const matrix = input.classList.contains('matrix-bit');
+    const valid = matrix ? (input.dataset.kind === 'A' ? /^[01]$/.test(raw) : /^[12*]$/.test(raw)) : /^[0-3]$/.test(raw);
+    if (!valid) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setCustomValidity(matrix ? 'Use 0 or 1 for adjacency; use 1, 2, or * for orthogonal entries.' : 'Use an integer from 0 to 3.');
+      return; // A draft never enters the shared graph state.
+    }
+    input.setAttribute('aria-invalid', 'false');
+    input.setCustomValidity('');
+    if (!matrix) state.setColor(Number(input.dataset.vertex), Number(raw));
+    else if (input.dataset.kind === 'A') state.setEdge(Number(input.dataset.i), Number(input.dataset.j), Number(raw));
+    else state.setOrthogonal(Number(input.dataset.i), Number(input.dataset.j), raw === '*' ? 2 : Number(raw));
     render();
-  }));
+  }
+  for (const region of [$('adjacency-table'), $('orthogonal-table'), $('color-array')]) {
+    region.addEventListener('input', event => { if (event.target.matches('input')) editValue(event.target); });
+    region.addEventListener('change', event => { if (event.target.matches('input')) editValue(event.target); });
+    region.addEventListener('focusin', event => { if (event.target.matches('input')) event.target.select(); });
+    region.addEventListener('focusout', event => {
+      if (event.target.matches('input') && event.target.getAttribute('aria-invalid') === 'true') {
+        event.target.setCustomValidity('');
+        event.target.setAttribute('aria-invalid', 'false');
+        render();
+        toast('Invalid value rejected; previous value restored.');
+      }
+    });
+    region.addEventListener('keydown', event => {
+      if (!event.target.matches('input')) return;
+      if (event.key === 'Enter') { editValue(event.target); event.target.blur(); }
+      if (event.key === 'Escape') { event.target.setCustomValidity(''); event.target.setAttribute('aria-invalid', 'false'); render(); }
+    });
+  }
 
-  $('color-array').addEventListener('change', event => {
-    const select = event.target.closest('select');
-    if (!select) return;
-    state.setColor(Number(select.dataset.vertex), Number(select.value));
-    render();
-  });
+  function clearEdgeSelection() {
+    edgeStart = null;
+    document.querySelector('.edge-selected')?.classList.remove('edge-selected');
+    $('edge-instruction').textContent = 'Ctrl + click two vertices to add an edge';
+  }
 
   $('subset-table').addEventListener('click', event => {
     const button = event.target.closest('.subset-bit');
@@ -368,8 +403,23 @@
   graph.addEventListener('click', event => {
     if (suppressClick) { suppressClick = false; return; }
     const node = event.target.closest('.graph-node');
-    if (node) openPalette(node);
+    if (!node || !event.ctrlKey || event.button !== 0) return;
+    const vertex = Number(node.dataset.vertex);
+    if (edgeStart === null) {
+      edgeStart = vertex;
+      node.classList.add('edge-selected');
+      $('edge-instruction').textContent = `Vertex ${vertex} selected. Ctrl + click another vertex (Esc to cancel).`;
+    } else if (edgeStart === vertex) {
+      toast('Choose a different vertex; self-loops are not allowed.');
+    } else {
+      const exists = state.adjacency[edgeStart][vertex] === 1;
+      state.setEdge(edgeStart, vertex, 1);
+      clearEdgeSelection();
+      render();
+      toast(exists ? 'That edge already exists.' : 'Edge added.');
+    }
   });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') clearEdgeSelection(); });
   graph.addEventListener('keydown', event => {
     const node = event.target.closest('.graph-node');
     if (node && (event.key === 'Enter' || event.key === ' ' || (event.shiftKey && event.key === 'F10'))) {
@@ -380,6 +430,7 @@
   graph.addEventListener('pointerdown', event => {
     const node = event.target.closest('.graph-node');
     if (!node || event.button !== 0) return;
+    if (event.ctrlKey) { suppressClick = false; return; }
     closePalette(false);
     suppressClick = false;
     const point = graphPoint(event);

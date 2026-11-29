@@ -27,7 +27,7 @@ function workspace(t) {
   t.after(() => window.close());
   const change = (element, value) => { element.value = value; element.dispatchEvent(new window.Event('change', { bubbles: true })); };
   const matrix = (kind, i, j) => document.querySelector(`.matrix-bit[data-kind="${kind}"][data-i="${i}"][data-j="${j}"]`);
-  const color = i => document.querySelector(`#color-array select[data-vertex="${i}"]`);
+  const color = i => document.querySelector(`#color-array input[data-vertex="${i}"]`);
   const bit = (subset, i) => document.querySelector(`.subset-bit[data-subset="${subset}"][data-vertex="${i}"]`);
   const node = i => document.querySelector(`.graph-node[data-vertex="${i}"]`);
   return { window, document, $, change, matrix, color, bit, node, copies, downloads, blobs };
@@ -42,23 +42,23 @@ test('initial page renders both matrices, vertex labels, unique edges, and all c
   assert.equal(document.querySelectorAll('#adjacency-table tbody tr').length, 6);
   assert.equal(document.querySelectorAll('#adjacency-table .matrix-bit').length, 30);
   assert.equal(document.querySelectorAll('#orthogonal-table .matrix-bit').length, 15);
-  assert.equal(document.querySelectorAll('#color-array select').length, 6);
+  assert.equal(document.querySelectorAll('#color-array input').length, 6);
   assert.equal(document.querySelectorAll('.subset-bit').length, 18);
   for (let i = 0; i < 6; i++) assert.equal(node(i).querySelector('text').textContent, String(i));
 });
 
 test('matrix edits synchronize in both directions with one undirected line per edge', t => {
-  const { $, matrix, document } = workspace(t);
-  assert.equal(matrix('A', 0, 2).textContent, '0');
-  matrix('A', 0, 2).click();
-  assert.equal(matrix('A', 2, 0).textContent, '1');
-  assert.equal(matrix('B', 2, 0).textContent, '1');
+  const { $, matrix, document, change } = workspace(t);
+  assert.equal(matrix('A', 0, 2).value, '0');
+  change(matrix('A', 0, 2), '1');
+  assert.equal(matrix('A', 2, 0).value, '1');
+  assert.equal(matrix('B', 2, 0).value, '1');
   assert.equal($('edge-count').textContent, '8');
   assert.equal(document.querySelectorAll('.graph-edge[data-i="0"][data-j="2"]').length, 1);
-  matrix('B', 2, 0).click();
-  assert.equal(matrix('A', 0, 2).textContent, '0');
-  assert.equal(matrix('A', 2, 0).textContent, '0');
-  assert.equal(matrix('B', 2, 0).textContent, '*');
+  change(matrix('B', 2, 0), '*');
+  assert.equal(matrix('A', 0, 2).value, '0');
+  assert.equal(matrix('A', 2, 0).value, '0');
+  assert.equal(matrix('B', 2, 0).value, '*');
   assert.equal($('edge-count').textContent, '7');
   for (let i = 0; i < 6; i++) {
     assert.equal(matrix('A', i, i), null);
@@ -122,11 +122,11 @@ test('resizing from 1 to 32 preserves remaining data and removes truncated verti
   assert.equal(document.querySelectorAll('#orthogonal-table .matrix-bit').length, 496);
   assert.equal($('graph-surface').classList.contains('large-graph'), true);
   assert.equal($('edge-count').textContent, '7');
-  assert.equal(matrix('A', 0, 1).textContent, '1');
+  assert.equal(matrix('A', 0, 1).value, '1');
   assert.equal(color(0).value, '1');
   assert.equal(color(31).value, '0');
   assert.equal($('increase-n').disabled, true);
-  matrix('A', 0, 31).click();
+  change(matrix('A', 0, 31), '1');
   change(color(31), '3');
   change($('vertex-count'), '1');
   assert.equal($('decrease-n').disabled, true);
@@ -134,7 +134,7 @@ test('resizing from 1 to 32 preserves remaining data and removes truncated verti
   assert.equal($('edge-count').textContent, '0');
   assert.equal(color(0).value, '1');
   change($('vertex-count'), '32');
-  assert.equal(matrix('A', 0, 31).textContent, '0');
+  assert.equal(matrix('A', 0, 31).value, '0');
   assert.equal(color(31).value, '0');
   assert.equal($('edge-count').textContent, '0');
   assert.equal(node(31).querySelector('text').textContent, '31');
@@ -167,7 +167,7 @@ test('invalid vertex counts leave the graph intact and report a useful error', t
 test('reset colors, clear edges, and example controls affect the intended state', t => {
   const { $, color, document } = workspace(t);
   $('reset-colors').click();
-  assert.ok([...document.querySelectorAll('#color-array select')].every(select => select.value === '0'));
+  assert.ok([...document.querySelectorAll('#color-array input')].every(select => select.value === '0'));
   assert.equal($('edge-count').textContent, '7');
   $('clear-edges').click();
   assert.equal($('edge-count').textContent, '0');
@@ -249,4 +249,63 @@ test('dragging updates node and edge positions, and Fit view restores the layout
   $('reset-layout').click();
   assert.equal(node(0).getAttribute('transform'), before);
   assert.equal($('edge-count').textContent, '7');
+});
+
+
+test('typed coloring and matrix values synchronize immediately; invalid drafts never modify state', t => {
+  const { window, $, matrix, color, bit, node } = workspace(t);
+  const type = (input, value) => { input.value = value; input.dispatchEvent(new window.Event('input', { bubbles: true })); };
+  type(color(0), '3');
+  assert.equal(bit(3, 0).textContent, '1');
+  assert.equal(node(0).dataset.color, '3');
+  for (const value of ['4', '-1', '1.5', 'abc', '', '01']) {
+    type(color(0), value);
+    assert.equal(color(0).getAttribute('aria-invalid'), 'true');
+    assert.equal(node(0).dataset.color, '3');
+  }
+  color(0).dispatchEvent(new window.FocusEvent('focusout', { bubbles: true }));
+  assert.equal(color(0).value, '3');
+  type(matrix('A', 0, 2), '1');
+  assert.equal(matrix('A', 2, 0).value, '1');
+  assert.equal(matrix('B', 2, 0).value, '1');
+  for (const value of ['2', '*', '-1', '0.5', '']) {
+    type(matrix('A', 0, 2), value);
+    assert.equal(matrix('A', 2, 0).value, '1');
+    assert.equal($('edge-count').textContent, '8');
+  }
+  type(matrix('B', 2, 0), '2');
+  assert.equal(matrix('B', 2, 0).value, '*');
+  assert.equal(matrix('A', 0, 2).value, '0');
+  for (const value of ['0', '3', '-1', '1.5', '']) {
+    type(matrix('B', 2, 0), value);
+    assert.equal(matrix('B', 2, 0).getAttribute('aria-invalid'), 'true');
+    assert.equal(matrix('A', 0, 2).value, '0');
+  }
+  matrix('B', 2, 0).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(matrix('B', 2, 0).value, '*');
+});
+
+test('Ctrl-click creates edges with selection feedback; normal clicks, loops, and duplicates are harmless', t => {
+  const { window, $, node, matrix, change } = workspace(t);
+  const click = (i, ctrlKey = false) => node(i).dispatchEvent(new window.MouseEvent('click', { bubbles: true, button: 0, ctrlKey }));
+  click(0);
+  assert.equal($('color-palette').hidden, true);
+  assert.equal(node(0).dataset.color, '1');
+  click(0, true);
+  assert.ok(node(0).classList.contains('edge-selected'));
+  click(0, true);
+  assert.equal($('edge-count').textContent, '7');
+  assert.ok(node(0).classList.contains('edge-selected'));
+  click(2, true);
+  assert.equal(matrix('A', 0, 2).value, '1');
+  assert.equal(matrix('B', 2, 0).value, '1');
+  assert.equal($('edge-count').textContent, '8');
+  assert.equal(node(0).classList.contains('edge-selected'), false);
+  click(0, true); click(2, true);
+  assert.equal($('edge-count').textContent, '8');
+  click(1, true);
+  window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(node(1).classList.contains('edge-selected'), false);
+  click(1, true); change($('vertex-count'), '2');
+  assert.equal(window.document.querySelector('.edge-selected'), null);
 });
