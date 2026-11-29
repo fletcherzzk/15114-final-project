@@ -2,6 +2,7 @@
 1 Spec and skills(if necessary)
 2 Program Visualization colored adjacency matrix and "ternary orthogonal matrix" (frontend only)
 3 Implement 3 colorability solver (sequential version)
+3.1 Write test cases
 4 Implement parallel library 
 5 Implement multiple worker parallel version of 3-colorability solver (parallel version)
 6 make the two implementations the backend
@@ -33,3 +34,8 @@ I have decided that I should have a spec for each separate part I want.
 1 I wrote a spec with the help from AI: I have specified all details taht I want.
 2 Handed to AI to finish it
 3 Polished and revised it a bit.
+
+## Step 3: Implement 3 colorability solver (sequential version):
+1 Write a spec, which is more like an algorithm description:
+  This is very in detail and very specified, so it takes a lot of time.
+
