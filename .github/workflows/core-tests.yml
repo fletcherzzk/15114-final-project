@@ -1,0 +1,32 @@
+name: Core C++ tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sequential-solver:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: computation logic/3 colorability solver
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and test constraint checking independently
+        run: |
+          mkdir -p build
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror constraint_check.cpp tests/constraint_tests.cpp -o build/constraint_tests
+          ./build/constraint_tests
+      - name: Build and test the integrated solver
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror constraint_check.cpp sequential_solver.cpp tests/solver_tests.cpp -o build/solver_tests
+          ./build/solver_tests
+      - name: Build and run the standalone example
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror constraint_check.cpp sequential_solver.cpp example.cpp -o build/sequential_example
+          ./build/sequential_example

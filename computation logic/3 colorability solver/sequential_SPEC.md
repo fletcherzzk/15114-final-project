@@ -12,22 +12,24 @@ Solve_3_COL(G, C, record_trace)
 
 ### 1.1 Graph Representation G
 
-- Use an n × n two-dimensional array to represent an undirected graph with n vertices.
+- Use fixed-capacity 32 × 32 adjacency matrix storage and an active vertex count `n` to represent an undirected graph with n vertices.
+- The logical adjacency matrix is n × n: only rows and columns with indices in `[0, n)` participate in algorithmic operations. Inactive storage must not affect the search.
 - Support graphs containing 1 to 32 vertices.
 - An entry of 1 indicates the existence of an edge between two vertices.
 - An entry of 0 indicates the absence of an edge.
-- The adjacency matrix must be symmetric.
-- All diagonal entries must be 0.
+- The logical n × n adjacency matrix must be symmetric.
+- All n active diagonal entries must be 0.
 - The graph structure remains immutable throughout the search process.
 
 ### 1.2 Coloring Representation C
 
-- Use a one-dimensional array of length n to represent the current coloring state.
-- Each array index corresponds to a vertex.
+- Use a fixed-capacity one-dimensional array of length 32 to store the current coloring state.
+- Its logical length is n: only entries with indices in `[0, n)` represent vertices and participate in algorithmic operations.
+- Each active array index corresponds to a vertex.
 - 0 represents an undetermined color.
 - 1, 2, and 3 represent the three available colors.
 - All previously determined colors in the original input must be preserved.
-- An array containing only zeros represents the original 3-colorability problem without any partial assignment.
+- An array whose n active entries contain only zeros represents the original 3-colorability problem without any partial assignment. Inactive entries do not affect symmetry breaking.
 
 ### 1.3 Input Preconditions
 
@@ -64,7 +66,7 @@ The main solver interface should be:
 
 ### 3.1 Symmetry Breaking
 
-- If the original input coloring array contains only zeros, assign Color 1 to vertex 0 before starting the search.
+- If all n active entries of the original input coloring array contain only zeros, assign Color 1 to vertex 0 before starting the search.
 - Do not apply this symmetry-breaking rule when the original input already contains determined colors.
 
 ### 3.2 Vertex Selection
@@ -122,7 +124,7 @@ The sequential implementation should follow the computational logic below:
 ### 5.1 Call Stack Representation
 
 - Implement DFS and backtracking using an explicit call stack instead of native recursive function calls.
-- Use a fixed-size array to implement the call stack.
+- Use a fixed-size array of exactly 32 frames to implement the normal call stack.
 - Do not use an existing stack library to manage the search stack.
 - Each stack frame must contain:
   - The current coloring array.
@@ -138,6 +140,7 @@ The sequential implementation should follow the computational logic below:
 - Share the original graph G across all subproblems without copying or modifying it.
 - Each subproblem must have an independent coloring state to facilitate future parallel execution.
 - When generating a child subproblem, create a complete copy of the current coloring array.
+- Copying a fixed-capacity coloring value copies its storage independently; inactive entries remain storage only and must not influence algorithmic decisions.
 - Modify only the selected vertex's color in the new coloring array.
 - Never modify the original input coloring array or the saved coloring states in active stack frames.
 
@@ -172,6 +175,7 @@ When the current subproblem has no solution:
 ### 5.6 Append-Only Trace Stack and Search History
 
 - Maintain a separate data structure called the Trace Stack to record the search history for future algorithm visualization.
+- Use `std::vector` for this append-only Trace Stack, since its size depends on the total number of explored subproblems.
 - Trace recording must be controlled by the Boolean parameter `record_trace`.
 - If trace recording is enabled, whenever a stack frame is pushed onto the normal call stack, create an independent copy of that stack frame and append it to the Trace Stack.
 - Each trace entry must contain:
@@ -192,6 +196,7 @@ When the current subproblem has no solution:
 ## 6. Implementation Constraints
 
 - Use C++ for the entire solver.
+- Keep the core search state independent of dynamic memory allocation: the graph, coloring states, and normal call stack use fixed-capacity storage. Only enabled Trace Stack recording may grow dynamically.
 - Follow the instructions specified in AGENTS.md in the computation logic directory.
 - The solver must be independently compilable, executable, and testable locally.
 - Do not introduce frontend or backend functionality at this stage.
@@ -212,6 +217,8 @@ Include a small and readable test suite covering:
 
 Verify that:
 
+- Graphs at the supported boundaries n = 1 and n = 32 work correctly.
+- Inactive adjacency and coloring storage does not affect algorithmic decisions.
 - Every successful result satisfies all graph coloring constraints.
 - Every successful result preserves the original partial assignment.
 - The original input graph and coloring array remain unchanged after execution.
