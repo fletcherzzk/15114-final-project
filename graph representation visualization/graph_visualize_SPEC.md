@@ -154,3 +154,25 @@ The following requirements define the keyboard editing and graph interaction beh
 - Ctrl + left-click selects the first endpoint of an edge and visibly highlights that vertex. Ctrl + left-click on a second, distinct vertex adds the edge and immediately synchronizes both matrices. Clicking the same endpoint cannot create a self-loop; adding an existing edge cannot create duplicates. Complete the selection after a valid second endpoint, including an existing edge. Escape cancels selection; resizing or loading the example also clears selection.
 - Preserve dragging, manual coloring, conflict acceptance, exports, and all other unaffected functionality.
 - Increase font sizes and use darker text throughout the interface, including matrix entries, coloring fields, help text, and labels. Preserve responsive scrolling through 32 vertices.
+
+
+## Static Matrix Import
+
+- Provide a labeled multiline paste area, a Representation A/B selector, and an Import Matrix button. The existing manually specified vertex count determines the required dimensions; importing must not infer or change that count.
+- Accept square- or curly-bracket nested matrix literals, C++ array declarations with an initializer, and C++ vector-of-vector initializers. Variable names are unrestricted identifiers. Allow whitespace, line breaks, optional final semicolons, and trailing commas in rows and the outer list. C++ comments are also accepted.
+- Parse only static integer matrix literals as text. Never compile or execute pasted content. Expressions, function calls, multiple declarations, and extra trailing code are rejected. Declaration prefixes are treated as metadata, not as executable C++ or a type system; actual initializer dimensions are checked against the vertex count.
+- Require exactly n rows of n entries. Representation A requires binary entries, symmetry, and a zero diagonal. Representation B requires zero diagonal entries, 2 above the diagonal, and 1 or 2 below the diagonal. The symbol * is also accepted for integer 2 and is displayed as *.
+- No coloring or membership input is required. After complete validation, atomically replace the graph, reset all colors to undetermined, and immediately synchronize matrices, subsets, and node-link visualization. Clear pending graph endpoint selection and restore the graph layout.
+- Reject malformed syntax, invalid values, structural errors, and dimension mismatches with meaningful visible feedback. Failed import must leave the graph, colors, layout, and pending endpoint selection unchanged. Invalid/uncommitted vertex-count fields must be corrected before import.
+- Limit input to 100,000 characters and at most 32 rows/columns. Preserve all existing matrix editing, graph interactions, coloring, and exports. Implementation remains frontend-only, with no computation-logic changes.
+
+
+## Static Coloring Import
+
+- Provide a multiline coloring input area and Import Coloring button alongside matrix import. Use the same input representation selector; never infer or automatically switch representations from pasted data.
+- Representation A requires a one-dimensional array of exactly n integers from 0 to 3. Accept a static Coloring struct aggregate with one extra wrapper, such as `const Coloring initial = {{1,0,2}};`. This wrapper is recognized only for an explicit Coloring declaration; ordinary nested subset arrays remain invalid in A.
+- Representation B requires exactly three binary membership arrays, each of length n, in the existing subset 1/2/3 order. Reject vertices assigned to multiple subsets. No membership means undetermined.
+- Reuse the static literal parser for raw square/curly arrays, array declarations and vector initializers with arbitrary variable names, optional semicolons, whitespace, comments, and trailing commas. Reject expressions, malformed text, extra code, non-integer values, invalid dimensions and representation mismatches. Do not compile or execute pasted code. The matrix-only * shorthand is not accepted for coloring.
+- Validate all coloring before committing. Failures display meaningful feedback and preserve all graph/color data and interaction state. Valid imports immediately synchronize the coloring array, three subsets, and vertex colors. Adjacent equal colors remain allowed. Preserve vertex count, graph structure, both matrices, node layout and pending endpoint selection. Close any open color palette to avoid stale selection indicators after success.
+- C++ Representation A exports include a directly importable colors array. Representation B exports additionally include a combined `subsets[3][n]` array, while retaining the existing subset1/subset2/subset3 declarations for compatibility. Copy the corresponding coloring declaration into the import area; the full multi-declaration graph export is not a coloring input.
+- Apply the existing 100,000-character limit and valid manual vertex-count guard. Keep matrix import and all existing frontend features working. No changes to computation logic or solver tests are permitted.

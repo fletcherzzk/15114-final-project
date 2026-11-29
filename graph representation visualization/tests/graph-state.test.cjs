@@ -160,3 +160,125 @@ test('Python exports execute directly when Python is available', t => {
     assert.deepEqual(JSON.parse(execution.stdout), expected);
   }
 });
+
+
+test('imports supported static formats with arbitrary names, whitespace and trailing commas', () => {
+  const expected = [[0,1,1],[1,0,0],[1,0,0]];
+  const initializers = [
+    'int arbitrary[3][3] = {{0,1,1},{1,0,0},{1,0,0}};',
+    '{{0,1,1},{1,0,0},{1,0,0}}',
+    '[[0,1,1],[1,0,0],[1,0,0]]',
+    'std::vector<std::vector<int>> other_name = {{0,1,1},{1,0,0},{1,0,0}};',
+    ' const int other[3][3] = { {0,1,1,}, {1,0,0,}, {1,0,0,}, }; ',
+    'matrix = [ [0, 1, 1], [1, 0, 0], [1, 0, 0], ];',
+    '/* matrix */ { [0,1,1], [1,0,0], [1,0,0] } // end'
+  ];
+  for (const source of initializers) {
+    const state = new GraphState(3);
+    state.setColor(1,3);
+    state.importMatrix(source, 'A');
+    assert.deepEqual(state.adjacency, expected);
+    assert.deepEqual(state.colors, [0,0,0]);
+    verify(state);
+  }
+});
+
+test('orthogonal imports validate ternary structure and synchronize adjacency at sizes 1-32', () => {
+  for (let n = 1; n <= 32; n++) {
+    const original = new GraphState(n);
+    for (let i = 1; i < n; i++) original.setEdge(i-1, i, 1);
+    const state = new GraphState(n);
+    state.importMatrix(JSON.stringify(original.orthogonal), 'B');
+    assert.deepEqual(state.adjacency, original.adjacency);
+    verify(state);
+  }
+  const state = new GraphState(2);
+  state.importMatrix('[[0,*],[1,0]]', 'B');
+  assert.deepEqual(state.edges, [[0,1]]);
+});
+
+test('failed imports are atomic: malformed syntax, code, values, dimensions and structural errors', () => {
+  const state = new GraphState(2);
+  state.setEdge(0,1,1);
+  state.setColor(0,3);
+  const before = JSON.stringify(state);
+  for (const [source, representation] of [
+    ['', 'A'], ['[[0]]', 'A'], ['[[0,1],[1]]','A'],
+    ['[[0,1],[0,0]]','A'], ['[[1,1],[1,0]]','A'], ['[[0,2],[2,0]]','A'],
+    ['[[0,1.0],[1,0]]','A'], ['[[0,-1],[-1,0]]','A'],
+    ['[[0,true],[true,0]]','A'], ['[[0,1] [1,0]]','A'],
+    ['[[0,1},{1,0]]','A'], ['[[[0,1]],[1,0]]','A'], ['[[0,1],[1,0]','A'],
+    ['[[0,,1],[1,0]]','A'], ['[[0,1],[1,0]]; alert(1)','A'],
+    ['[[0,1+0],[1,0]]','A'], ['int a = make_matrix();','A'],
+    ['[[0,1],[1,0]]','B'], ['[[0,2],[0,0]]','B'], ['[[0,2],[2,1]]','B'],
+    ['[[0,2],[3,0]]','B'], ['[[0,1],[1,0]]','C']
+  ]) {
+    assert.throws(() => state.importMatrix(source, representation), undefined, source);
+    assert.equal(JSON.stringify(state), before, source);
+  }
+});
+
+
+test('color import accepts every requested A format and preserves conflicting assignments and edges', () => {
+  for (const source of [
+    'int whatever[5] = {1,0,2,0,3};', '{1,0,2,0,3}', '[1,0,2,0,3]',
+    'std::vector<int> name = {1,0,2,0,3};', 'const Coloring initial = {{1,0,2,0,3}};',
+    ' Coloring other = { {1, 0, 2, 0, 3,}, }; ', 'array = [1,0,2,0,3,];'
+  ]) {
+    const state = new GraphState(5);
+    state.setEdge(0,1,1);
+    const graph = JSON.stringify(state.adjacency);
+    state.importColoring(source,'A');
+    assert.deepEqual(state.colors,[1,0,2,0,3]);
+    assert.equal(JSON.stringify(state.adjacency),graph);
+    verify(state);
+  }
+  const state = new GraphState(2);
+  state.setEdge(0,1,1);
+  state.importColoring('[2,2]','A');
+  assert.equal(state.conflicts.length,1);
+});
+
+test('color import accepts B static formats with ordered exclusive subsets', () => {
+  const literal = '{{1,0,0,0,0},{0,0,1,0,0},{0,0,0,0,1}}';
+  for (const source of [literal, 'int whatever[3][5] = '+literal+';',
+    'std::vector<std::vector<int>> arbitrary = '+literal+';',
+    '[[1,0,0,0,0,],[0,0,1,0,0,],[0,0,0,0,1,],];']) {
+    const state = new GraphState(5);
+    state.importColoring(source,'B');
+    assert.deepEqual(state.colors,[1,0,2,0,3]);
+    verify(state);
+  }
+});
+
+test('color import rejects mismatches, invalid values, malformed input and duplicate memberships atomically', () => {
+  const state = new GraphState(2);
+  state.setEdge(0,1,1);
+  state.setColor(0,3);
+  const before = JSON.stringify(state);
+  for (const [source, rep] of [
+    ['[[1,0],[0,1],[0,0]]','A'], ['[1,2]','B'], ['[[1,2]]','A'],
+    ['[1]','A'], ['[0,4]','A'], ['[-1,2]','A'], ['[1.5,2]','A'], ['[*,0]','A'],
+    ['[[1,0],[0,2],[0,0]]','B'], ['[[1,0],[1,0],[0,0]]','B'],
+    ['[[1,0],[0,0]]','B'], ['[[1],[0],[0]]','B'],
+    ['', 'A'], ['[1,,2]','A'], ['[1,2]; alert(1)','A'], ['[1,2','A'],
+    ['[true,0]','A'], ['[1+0,2]','A'], ['[[1,0],[0,0],[*,0]]','B']
+  ]) {
+    assert.throws(() => state.importColoring(source,rep),undefined,source);
+    assert.equal(JSON.stringify(state),before);
+  }
+});
+
+test('C++ coloring declarations round-trip at every size in both representations', () => {
+  for (let n=1;n<=32;n++) {
+    const state = new GraphState(n);
+    for (let i=0;i<n;i++) state.setColor(i,i%4);
+    for (const rep of ['A','B']) {
+      const name = rep === 'A' ? 'colors' : 'subsets';
+      const declaration = state.exportText(rep,'cpp').match(new RegExp('int '+name+'\\[[\\s\\S]*?;'))[0];
+      const target = new GraphState(n);
+      target.importColoring(declaration,rep);
+      assert.deepEqual(target.colors,state.colors);
+    }
+  }
+});

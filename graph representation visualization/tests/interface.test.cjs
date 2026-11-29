@@ -309,3 +309,78 @@ test('Ctrl-click creates edges with selection feedback; normal clicks, loops, an
   click(1, true); change($('vertex-count'), '2');
   assert.equal(window.document.querySelector('.edge-selected'), null);
 });
+
+
+test('matrix import updates all views, resets colors, and preserves interactive synchronization', t => {
+  const { $, change, matrix, color, node, bit } = workspace(t);
+  change($('vertex-count'), '3');
+  $('import-source').value = 'int arbitrary[3][3] = {{0,1,1},{1,0,0},{1,0,0}};';
+  $('import-matrix').click();
+  assert.equal($('edge-count').textContent, '2');
+  assert.equal(matrix('A',0,2).value, '1');
+  assert.equal(matrix('B',2,0).value, '1');
+  for (let i=0; i<3; i++) {
+    assert.equal(color(i).value, '0');
+    assert.equal(node(i).dataset.color, '0');
+    for (let c=1;c<=3;c++) assert.equal(bit(c,i).textContent,'0');
+  }
+  change(matrix('B',2,0), '*');
+  assert.equal(matrix('A',0,2).value, '0');
+  change(color(1),'3');
+  $('import-representation').value = 'B';
+  $('import-source').value = '[[0,2,2],[2,0,2],[1,2,0]]';
+  $('import-matrix').click();
+  assert.equal($('edge-count').textContent,'1');
+  assert.equal(matrix('A',0,2).value,'1');
+  assert.equal(color(1).value,'0');
+  assert.match($('import-message').textContent,/Imported/);
+  change(matrix('A',0,1),'1');
+  assert.equal(matrix('B',1,0).value,'1');
+});
+
+test('failed import reports errors and preserves graph, colors, selection and layout', t => {
+  const { $, document, node } = workspace(t);
+  const before = document.querySelector('.overview-grid').innerHTML;
+  for (const source of ['', '[[0]]', '{{0,1},{0,0}}', '[[0,1],[1,0]]; run()']) {
+    $('import-source').value = source;
+    $('import-matrix').click();
+    assert.ok($('import-message').textContent.length > 0);
+    assert.equal($('import-message').className,'import-error');
+    assert.equal(document.querySelector('.overview-grid').innerHTML,before);
+    assert.equal(node(0).dataset.color,'1');
+  }
+});
+
+
+test('color import uses the matrix selector, synchronizes colors and preserves graph and layout', t => {
+  const { $, change, node, color, bit, document } = workspace(t);
+  const matrices = ['adjacency-table','orthogonal-table'].map(id=>$(id).innerHTML);
+  const position = node(0).getAttribute('transform');
+  $('coloring-source').value = '[3,3,0,1,2,0]';
+  $('import-coloring').click();
+  assert.match($('coloring-import-message').textContent,/imported/);
+  assert.equal(color(0).value,'3');
+  assert.equal(bit(3,0).textContent,'1');
+  assert.equal(node(0).dataset.color,'3');
+  assert.equal(node(0).getAttribute('transform'),position);
+  assert.deepEqual(['adjacency-table','orthogonal-table'].map(id=>$(id).innerHTML),matrices);
+  assert.equal($('edge-count').textContent,'7');
+  const before = document.querySelector('.overview-grid').innerHTML;
+  $('coloring-source').value = '[[1,0,0,0,0,0],[0,1,0,0,0,0],[0,0,0,0,0,0]]';
+  $('import-coloring').click();
+  assert.match($('coloring-import-message').textContent,/Representation A/);
+  assert.equal($('import-representation').value,'A');
+  assert.equal(document.querySelector('.overview-grid').innerHTML,before);
+  change($('import-representation'),'B');
+  $('import-coloring').click();
+  assert.equal(color(0).value,'1');
+  assert.equal(color(1).value,'2');
+  assert.equal(node(1).dataset.color,'2');
+  change(color(0),'3');
+  assert.equal(bit(3,0).textContent,'1');
+  const valid = document.querySelector('.overview-grid').innerHTML;
+  $('coloring-source').value = '[[1,0,0,0,0,0],[1,0,0,0,0,0],[0,0,0,0,0,0]]';
+  $('import-coloring').click();
+  assert.match($('coloring-import-message').textContent,/more than one subset/);
+  assert.equal(document.querySelector('.overview-grid').innerHTML,valid);
+});

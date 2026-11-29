@@ -41,7 +41,11 @@ I have decided that I should have a spec for each separate part I want.
 
 2 Checking the solver solution given by AI and I have added comments
 
+3 working on test cases
 
+## Step 3.5:
+Very interestingly:
+To visualize the test cases, I change the visualizer website to allow importing matrix and import coloring
 
 ## Note: Step 4 and 5 will be cancelled for 15114 project due to time list
 Another reason is that I realized developing a parallel solver might require some help from the visualizer

@@ -67,6 +67,21 @@ void TestVertexSelection() {
 }
 
 void TestColorableGraphWithBacktracking() {
+    /*
+    Complete active adjacency matrix (n = 5):
+    int adjacency[5][5] = {
+        {0, 0, 1, 0, 1},
+        {0, 0, 0, 1, 0},
+        {1, 0, 0, 1, 1},
+        {0, 1, 1, 0, 1},
+        {1, 0, 1, 1, 0}
+    };
+
+    Expected final coloring from Solve_3_COL (n = 5):
+    int colors[5] = {
+        1, 2, 2, 1, 3
+    };
+    */
     Graph graph;
     graph.n = 5;
     AddEdge(graph, 0, 2);
@@ -97,6 +112,17 @@ void TestColorableGraphWithBacktracking() {
 }
 
 void TestNonColorableClique() {
+    /*
+    Complete active adjacency matrix (n = 4):
+    int adjacency[4][4] = {
+        {0, 1, 1, 1},
+        {1, 0, 1, 1},
+        {1, 1, 0, 1},
+        {1, 1, 1, 0}
+    };
+
+    No valid complete coloring exists.
+    */
     Graph graph;
     graph.n = 4;
     for (int first = 0; first < graph.n; ++first) {
@@ -114,6 +140,19 @@ void TestNonColorableClique() {
 }
 
 void TestExtendablePartialColoring() {
+    /*
+    Complete active adjacency matrix (n = 3):
+    int adjacency[3][3] = {
+        {0, 1, 0},
+        {1, 0, 1},
+        {0, 1, 0}
+    };
+
+    Expected final coloring from Solve_3_COL (n = 3):
+    int colors[3] = {
+        1, 3, 2
+    };
+    */
     Graph graph;
     graph.n = 3;
     AddEdge(graph, 0, 1);
@@ -131,6 +170,17 @@ void TestExtendablePartialColoring() {
 }
 
 void TestNonExtendablePartialColoring() {
+    /*
+    Complete active adjacency matrix (n = 4):
+    int adjacency[4][4] = {
+        {0, 1, 1, 1},
+        {1, 0, 0, 0},
+        {1, 0, 0, 0},
+        {1, 0, 0, 0}
+    };
+
+    No valid complete coloring exists.
+    */
     Graph graph;
     graph.n = 4;
     AddEdge(graph, 0, 1);
@@ -144,6 +194,17 @@ void TestNonExtendablePartialColoring() {
 }
 
 void TestSingleVertexAndInactiveStorage() {
+    /*
+    Complete active adjacency matrix (n = 1):
+    int adjacency[1][1] = {
+        {0}
+    };
+
+    Expected final coloring from Solve_3_COL (n = 1):
+    int colors[1] = {
+        1
+    };
+    */
     Graph graph;
     graph.n = 1;
     Coloring initial;
@@ -159,6 +220,19 @@ void TestSingleVertexAndInactiveStorage() {
 }
 
 void TestAlreadyCompleteColoring() {
+    /*
+    Complete active adjacency matrix (n = 3):
+    int adjacency[3][3] = {
+        {0, 1, 1},
+        {1, 0, 1},
+        {1, 1, 0}
+    };
+
+    Expected final coloring from Solve_3_COL (n = 3):
+    int colors[3] = {
+        2, 3, 1
+    };
+    */
     Graph graph;
     graph.n = 3;
     AddEdge(graph, 0, 1);
@@ -171,6 +245,49 @@ void TestAlreadyCompleteColoring() {
 }
 
 void TestMaximumVertexCount() {
+    /*
+    Complete active adjacency matrix (n = 32):
+    int adjacency[32][32] = {
+        {0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0}
+    };
+
+    Expected final coloring from Solve_3_COL (n = 32):
+    int colors[32] = {
+        1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2,
+        1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2
+    };
+    */
     Graph graph;
     graph.n = kMaxVertices;
     // A path exercises checks against active vertex 31 as well as the full
@@ -193,6 +310,20 @@ void TestMaximumVertexCount() {
 }
 
 void TestTraceBeyondCallStackCapacity() {
+    /*
+    Complete active adjacency matrix (n = 7):
+    int adjacency[7][7] = {
+        {0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 1, 1, 1},
+        {0, 0, 0, 1, 0, 1, 1},
+        {0, 0, 0, 1, 1, 0, 1},
+        {0, 0, 0, 1, 1, 1, 0}
+    };
+
+    No valid complete coloring exists.
+    */
     Graph graph;
     graph.n = 7;
     // Three isolated vertices precede a noncolorable K4. Fixed ordering must

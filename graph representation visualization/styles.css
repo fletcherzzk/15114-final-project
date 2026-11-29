@@ -1567,3 +1567,23 @@ input[aria-invalid='true'] { outline: 2px solid #b84555; background: #fff0f1; }
 .color-entry:not(:last-child)::after { content: ','; position: absolute; right: -7px; bottom: 0; color: #6c7486; }
 .color-entry { position: relative; }
 @media(max-width:480px) { .matrix-heading h2 { font-size: 15px; } .matrix-heading p { font-size: 12px; } .page-heading p { font-size: 14px; } }
+
+.import-card { margin-bottom: 23px; }
+.import-content { padding: 20px 23px; }
+.import-content label { font-size: 14px; font-weight: 600; color: #414b61; }
+#import-source { display: block; width: 100%; min-height: 140px; resize: vertical; margin: 10px 0; padding: 14px; border: 1px solid #cdd1df; border-radius: 7px; font: 15px/1.6 var(--mono); color: #30394d; background: #fbfaff; }
+#import-source[aria-invalid="true"] { border-color: #b84555; }
+#import-help, #import-message { font-size: 14px; }
+.import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+#import-representation { padding: 10px; font-size: 14px; border: 1px solid #cdd1df; border-radius: 7px; background: #fff; color: #30394d; }
+#import-message { margin-top: 12px; }
+#import-message.import-error { color: #a62b40; }
+#import-message.import-success { color: #276b50; }
+
+.coloring-import { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+.coloring-import h3 { margin-bottom: 12px; }
+#coloring-source { display: block; width: 100%; min-height: 110px; resize: vertical; margin: 10px 0; padding: 14px; border: 1px solid #cdd1df; border-radius: 7px; font: 15px/1.6 var(--mono); color: #30394d; background: #fbfaff; }
+#coloring-source[aria-invalid="true"] { border-color: #b84555; }
+#coloring-import-help, #coloring-import-message { font-size: 14px; margin-bottom: 12px; }
+#coloring-import-message.import-error { color: #a62b40; }
+#coloring-import-message.import-success { color: #276b50; }

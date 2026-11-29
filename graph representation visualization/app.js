@@ -517,5 +517,50 @@
     $('export-message').textContent = 'Download started';
   });
 
+  $('import-matrix').addEventListener('click', () => {
+    const message = $('import-message');
+    // Do not silently use an old graph size while the vertex field is invalid.
+    const count = $('vertex-count').value.trim();
+    if (!count || Number(count) !== state.n || $('vertex-count').getAttribute('aria-invalid') === 'true') {
+      message.textContent = 'Set a valid vertex count (1-32) before importing.';
+      message.className = 'import-error';
+      return;
+    }
+    try {
+      state.importMatrix($('import-source').value, $('import-representation').value);
+      rebuild();
+      message.textContent = `Imported ${state.n} x ${state.n} matrix. All colors reset to undetermined.`;
+      message.className = 'import-success';
+      $('import-source').setAttribute('aria-invalid', 'false');
+    } catch (error) {
+      message.textContent = error.message;
+      message.className = 'import-error';
+      $('import-source').setAttribute('aria-invalid', 'true');
+    }
+  });
+
+  $('import-coloring').addEventListener('click', () => {
+    const message = $('coloring-import-message');
+    const input = $('coloring-source');
+    const count = $('vertex-count').value.trim();
+    if (!count || Number(count) !== state.n || $('vertex-count').getAttribute('aria-invalid') === 'true') {
+      message.textContent = 'Set a valid vertex count (1-32) before importing.';
+      message.className = 'import-error';
+      return;
+    }
+    try {
+      state.importColoring(input.value, $('import-representation').value);
+      closePalette(false);
+      render();
+      message.textContent = 'Coloring imported. Graph edges and vertex count preserved.';
+      message.className = 'import-success';
+      input.setAttribute('aria-invalid', 'false');
+    } catch (error) {
+      message.textContent = error.message;
+      message.className = 'import-error';
+      input.setAttribute('aria-invalid', 'true');
+    }
+  });
+
   loadExample();
 })();

@@ -37,6 +37,25 @@
       <span id="vertex-error" class="field-error" role="alert"></span>
     </section>
 
+    <section class="card import-card" aria-labelledby="import-title">
+      <div class="card-heading"><div><h2 id="import-title">Import graph data</h2><p>Set Vertices above to match your input. Matrix imports reset colors; coloring imports preserve edges.</p></div></div>
+      <div class="import-content">
+        <label for="import-source">Paste a complete static matrix</label>
+        <textarea id="import-source" spellcheck="false" aria-describedby="import-help import-message" placeholder="[[0, 1, 1], [1, 0, 0], [1, 0, 0]]"></textarea>
+        <p id="import-help">Accepts nested lists, C++ arrays, and vector initializers. Use integer 2 or * for don’t care. Set the vertex count manually before importing.</p>
+        <div class="import-actions"><label for="import-representation">Input representation</label><select id="import-representation"><option value="A">A - Adjacency + coloring array</option><option value="B">B - Orthogonal + subsets</option></select><button id="import-matrix" class="button primary">Import Matrix</button></div>
+        <p id="import-message" role="status" aria-live="polite"></p>
+        <div class="coloring-import">
+          <h3>Import coloring</h3>
+          <label for="coloring-source">Paste coloring for the selected input representation</label>
+          <textarea id="coloring-source" spellcheck="false" aria-describedby="coloring-import-help coloring-import-message" placeholder="[1, 0, 2, 0, 3]"></textarea>
+          <p id="coloring-import-help">Representation A: one array of n integers (0-3), or a Coloring struct initializer. Representation B: three binary subset arrays of length n. Uses the input representation selected above; graph edges are preserved.</p>
+          <button id="import-coloring" class="button primary">Import Coloring</button>
+          <p id="coloring-import-message" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
     <div class="overview-grid">
       <section class="card graph-card" aria-labelledby="graph-title">
         <div class="card-heading"><div><h2 id="graph-title">Graph canvas</h2><p>Your graph, connected.</p></div><button id="reset-layout" class="button small secondary" title="Restore the circular layout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>Fit view</button></div>
