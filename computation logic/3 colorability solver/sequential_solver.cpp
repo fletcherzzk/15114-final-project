@@ -15,9 +15,14 @@ int SelectUndeterminedVertex(const Coloring& coloring, int n) {
 
 SolveResult Solve_3_COL(const Graph& graph, const Coloring& initial_coloring,
                        bool record_trace) {
-    SolveResult result;
+    SolveResult result; // This is a struct containing all information that we need 
+                        // Including true or false/ coloring and trace record
     Coloring current_coloring = initial_coloring;
 
+    //check that if the graph is entirely uncolored
+    //break symmetry by give the first vertex a color
+    // Actually, we don't really need this part
+    // because we can input set first vertex to 1 in initial_coloring when we start searching 
     bool all_undetermined = true;
     for (int vertex = 0; vertex < graph.n; ++vertex) {
         if (initial_coloring.colors[vertex] != 0) {
@@ -28,22 +33,27 @@ SolveResult Solve_3_COL(const Graph& graph, const Coloring& initial_coloring,
         current_coloring.colors[0] = 1;
     }
 
-    // The pointer always names the next free slot. Search state is separate
-    // from saved parents; no active frame's coloring is changed in place.
+    // The pointer always names the next free slot.
+    // Search state is separate
+    // from saved parents; no active frame's coloring is changed in place. (immutable)
     // At least one vertex is already determined (input or symmetry breaking),
     // so at most n - 1 parent frames can be active in this 32-frame memory.
+    // this is an important trait, which allows us to know how big the frame should be 
     StackFrame call_stack[kMaxVertices];
     int stack_pointer = 0;
     int current_vertex = SelectUndeterminedVertex(current_coloring, graph.n);
     int candidate_color = 1;
 
     while (true) {
+
+        // Success state
         if (current_vertex == graph.n) {
             result.colorable = true;
             result.coloring = current_coloring;
             return result;
         }
-
+        
+        // POP state
         if (candidate_color > 3) {
             if (stack_pointer == 0) {
                 return result;
@@ -59,6 +69,7 @@ SolveResult Solve_3_COL(const Graph& graph, const Coloring& initial_coloring,
             continue;
         }
 
+        //Check state for checking candidate color
         if (HasConflict(graph, current_coloring, current_vertex,
                         candidate_color)) {
             ++candidate_color;
