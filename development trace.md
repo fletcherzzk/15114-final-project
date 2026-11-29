@@ -1,6 +1,6 @@
-Development plan:
+# Development plan:
 1 Spec and skills(if necessary)
-2 Program Visualization colored adjacency matrix and "orthogonal matrix" (frontend only)
+2 Program Visualization colored adjacency matrix and "ternary orthogonal matrix" (frontend only)
 3 Implement 3 colorability solver (sequential version)
 4 Implement parallel library 
 5 Implement multiple worker parallel version of 3-colorability solver (parallel version)
@@ -12,8 +12,8 @@ Note: Step 3.5，4.5，5.5 building the interface for software and hardware if p
 
 
 
-Step 1:
-Writing the spec: making these decisions 
+## Step 1:
+Writing the Agent.md: making these decisions 
 1 programming language:  
    C++ for library and solvers (lower level)
    python for the rest of backend code (had lot of experience using python for backend)
@@ -25,4 +25,10 @@ Writing the spec: making these decisions
    Also, since I want more contraint than providing additional tools/knowledge/instructions, I think an agent.md would be better
    Also, since reusability is not what I strong desire, I think a skill is not that necessary.
 
-   
+I have decided that I should have a spec for each separate part I want.
+
+
+
+## Step 2: Program Visualization colored adjacency matrix and "orthogonal matrix" (frontend only)
+1 I wrote a spec with the help from AI: I have specified all details taht I want.
+2 Handed to AI to finish it

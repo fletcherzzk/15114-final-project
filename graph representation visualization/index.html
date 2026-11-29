@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="An interactive workspace for comparing graph representations and exploring three-color assignments.">
+  <title>Chromatic — Graph representation lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236953d9'/%3E%3Cpath d='M9 23 16 8 24 23Z' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='16' cy='8' r='3' fill='white'/%3E%3Ccircle cx='9' cy='23' r='3' fill='white'/%3E%3Ccircle cx='24' cy='23' r='3' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="graph-state.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <a href="./" class="brand" aria-label="Chromatic home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 24 16 7 25 24Z"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="25" cy="24" r="3"/></svg></span>
+      <span>chromatic<span class="brand-period">.</span></span>
+    </a>
+    <span class="header-divider"></span><span class="header-label">Graph representation lab</span>
+    <span class="local-badge"><span class="status-dot"></span> Runs in your browser</span>
+    <button id="open-export" class="button primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Export graph</button>
+  </header>
+
+  <main>
+    <div class="page-heading">
+      <div><div class="eyebrow">THE GRAPH WORKSPACE</div><h1>One graph. Two perspectives.</h1><p>Edit a matrix, assign a color, and watch every representation stay in sync.</p></div>
+      <span class="sync-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>All views synchronized</span>
+    </div>
+
+    <section class="workspace-toolbar" aria-label="Graph controls">
+      <div class="vertex-control"><label for="vertex-count">Vertices</label><div class="stepper"><button id="decrease-n" aria-label="Remove last vertex">−</button><input id="vertex-count" type="number" min="1" max="32" step="1" value="6" required aria-describedby="vertex-help vertex-error"><button id="increase-n" aria-label="Add vertex">+</button></div><span id="vertex-help" class="muted">1–32</span></div>
+      <span class="toolbar-divider"></span>
+      <div class="graph-stat"><strong id="edge-count">0</strong> edges</div>
+      <span class="graph-type">Simple · Undirected</span>
+      <div class="toolbar-actions"><button id="reset-colors" class="button subtle">Reset colors</button><button id="clear-edges" class="button subtle">Clear edges</button><button id="load-example" class="button secondary">Load example <span aria-hidden="true">↗</span></button></div>
+      <span id="vertex-error" class="field-error" role="alert"></span>
+    </section>
+
+    <div class="overview-grid">
+      <section class="card graph-card" aria-labelledby="graph-title">
+        <div class="card-heading"><div><h2 id="graph-title">Graph canvas</h2><p>Your graph, connected.</p></div><button id="reset-layout" class="button small secondary" title="Restore the circular layout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>Fit view</button></div>
+        <div id="graph-surface" class="graph-surface">
+          <svg id="graph" viewBox="0 0 900 570" aria-labelledby="graph-svg-title graph-svg-description"><title id="graph-svg-title">Interactive graph</title><desc id="graph-svg-description">Drag vertices to arrange them. Right-click or activate a vertex to open its color palette.</desc><g id="edge-layer"></g><g id="node-layer"></g></svg>
+          <span class="canvas-tag"><span class="status-dot"></span> LIVE PREVIEW</span>
+        </div>
+        <div class="canvas-footer"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 10 9-5 1-2 5-3-15Z"/></svg>Drag to arrange <span class="footer-dot">·</span> Right-click to color</span><span id="canvas-size">6 vertices</span></div>
+      </section>
+
+      <section class="card coloring-card" aria-labelledby="coloring-title">
+        <div class="card-heading"><div><h2 id="coloring-title">Color assignments</h2><p>Three colors. Your choices.</p></div><span class="mini-badge">0–3</span></div>
+        <div class="coloring-content">
+          <div class="section-label"><span class="rep-letter">A</span><h3>Coloring array</h3></div>
+          <p class="small-note">Choose a color for each vertex. <span class="mono">0</span> is undetermined.</p>
+          <div id="color-array" class="color-array" aria-label="Representation A coloring array"></div>
+          <div class="section-label subset-heading"><span class="rep-letter rep-b">B</span><h3>Subset membership</h3></div>
+          <p class="small-note">Toggle a bit to assign or remove a vertex.</p>
+          <div class="subset-scroll" tabindex="0" role="region" aria-label="Subset arrays, scroll horizontally for more vertices"><table id="subset-table" class="subset-table"></table></div>
+          <div class="color-legend"><span><i class="swatch c1"></i>Color 1</span><span><i class="swatch c2"></i>Color 2</span><span><i class="swatch c3"></i>Color 3</span><span><i class="swatch c0"></i>Undetermined</span></div>
+          <div id="color-status" class="color-status" role="status"></div>
+          <p class="conflict-note">Explore freely. Conflicting color assignments are allowed.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="representation-heading"><div><h2>Two representations, one source of truth</h2><p>Click any editable entry to toggle its value. Changes appear everywhere, instantly.</p></div><span class="linked-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-8 3-2 2a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-2 2"/></svg>Bidirectionally linked</span></div>
+
+    <div class="matrix-grid">
+      <section class="card matrix-card" aria-labelledby="adjacency-title"><div class="card-heading"><div class="matrix-heading"><span class="rep-letter large">A</span><div><h2 id="adjacency-title">Colored adjacency matrix</h2><p>Symmetric connections + a coloring array</p></div></div><span id="adjacency-size" class="mini-badge mono">6 × 6</span></div><div class="matrix-explanation"><span><b class="value-example active">1</b> Edge</span><span><b class="value-example">0</b> No edge</span><span class="locked-note">Diagonal locked at 0</span></div><div class="matrix-scroll" tabindex="0" role="region" aria-label="Adjacency matrix, scroll for more entries"><table id="adjacency-table" class="matrix-table" aria-label="Editable adjacency matrix"></table></div><div class="matrix-footer"><span class="tiny-lock" aria-hidden="true">↔</span> Editing (i, j) also updates (j, i).</div></section>
+
+      <section class="card matrix-card" aria-labelledby="orthogonal-title"><div class="card-heading"><div class="matrix-heading"><span class="rep-letter rep-b large">B</span><div><h2 id="orthogonal-title">Orthogonal matrix</h2><p>Lower triangular ternary representation</p></div></div><span id="orthogonal-size" class="mini-badge mono">6 × 6</span></div><div class="matrix-explanation"><span><b class="value-example active">1</b> Edge</span><span><b class="value-example star">*</b> Don’t care (2)</span><span class="locked-note">Lower triangle editable</span></div><div class="matrix-scroll" tabindex="0" role="region" aria-label="Orthogonal matrix, scroll for more entries"><table id="orthogonal-table" class="matrix-table" aria-label="Editable orthogonal matrix"></table></div><div class="matrix-footer"><span class="tiny-lock" aria-hidden="true">↳</span> A 0/1 pair in any column makes two rows orthogonal.</div></section>
+    </div>
+
+    <footer class="page-footer"><span class="footer-brand">chromatic.</span><span>A little space to explore graph theory.</span><span>Frontend only <span class="footer-dot">·</span> No automatic solving</span></footer>
+  </main>
+
+  <div id="color-palette" class="color-palette" role="dialog" aria-labelledby="palette-title" hidden><div class="palette-title" id="palette-title">Color vertex <span id="palette-vertex">0</span></div><div class="palette-options"><button type="button" data-color="1"><i class="swatch c1"></i>Color 1<span class="palette-check">✓</span></button><button type="button" data-color="2"><i class="swatch c2"></i>Color 2<span class="palette-check">✓</span></button><button type="button" data-color="3"><i class="swatch c3"></i>Color 3<span class="palette-check">✓</span></button><button type="button" data-color="0"><i class="swatch c0"></i>Undetermined<span class="palette-check">✓</span></button></div></div>
+
+  <dialog id="export-dialog" aria-labelledby="export-title"><div class="export-heading"><div><div class="eyebrow">TAKE IT WITH YOU</div><h2 id="export-title">Export your graph</h2><p>Ready for your next experiment.</p></div><button id="close-export" class="icon-button" aria-label="Close export">×</button></div><div class="export-options"><label>Representation<select id="export-representation"><option value="A">A · Adjacency + colors</option><option value="B">B · Orthogonal + subsets</option></select></label><label>Format<select id="export-format"><option value="json">JSON</option><option value="cpp">C++</option><option value="python">Python</option></select></label></div><div class="code-heading"><span id="export-filename">graph-a.json</span><span>READ ONLY PREVIEW</span></div><textarea id="export-preview" readonly spellcheck="false" aria-label="Exported graph code"></textarea><p class="export-note">Don’t-care entries export as integer 2. Your current graph stays unchanged.</p><div class="export-footer"><span id="export-message" role="status"></span><button id="copy-export" class="button secondary">Copy to clipboard</button><button id="download-export" class="button primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Download file</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><div class="noscript">Enable JavaScript to edit and visualize your graph. All graph data stays in your browser.</div></noscript>
+</body>
+</html>
