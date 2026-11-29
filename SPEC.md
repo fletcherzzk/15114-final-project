@@ -10,3 +10,8 @@
  The program for 3 colorability should have CI tests
 
 
+4 programming language:  
+   C++ for library and solvers (Important: all C++ files should be able to independently run locally)
+   Python for the rest of backend code (gunicorn + flask)
+   javascript and HTML for frontend 
+

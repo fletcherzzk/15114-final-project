@@ -12,4 +12,17 @@ Note: Step 3.5，4.5，5.5 building the interface for software and hardware if p
 
 
 
+Step 1:
+Writing the spec: making these decisions 
+1 programming language:  
+   C++ for library and solvers (lower level)
+   python for the rest of backend code (had lot of experience using python for backend)
+   javascript and HTML for frontend (of course)
 
+2  I choose to write an AGENTS.md instead of a skill, because I want the agents to be more controllable and I do have lots of implementation contraint.
+   Note: the difference between agents.md and skill.md as far as I learned.
+   The most essential difference is that agent will always look through at agents.md, while the use of skill is optional
+   Also, since I want more contraint than providing additional tools/knowledge/instructions, I think an agent.md would be better
+   Also, since reusability is not what I strong desire, I think a skill is not that necessary.
+
+   
