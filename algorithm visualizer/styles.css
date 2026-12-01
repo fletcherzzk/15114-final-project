@@ -39,14 +39,18 @@ footer { padding: 24px 0; color: #56647b; font-size: 14px; }
 .solver-controls select { max-width: 100%; min-width: 0; padding: 10px; border: 1px solid #d9dce6; border-radius: 8px; background: white; font: inherit; font-size: 14px; }
 .solver-status, .tree-source, .tree-notice { margin: 12px 24px; font-size: 14px; line-height: 1.6; }
 .tree-notice { border-left: 3px solid #a86708; background: #fff6df; padding: 10px 14px; color: #70450a; }
+.tree-exploration { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); height: clamp(560px, 80vh, 760px); }
+.tree-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tree-toolbar, .tree-result, .tree-help { flex-shrink: 0; }
+.node-inspection-panel { min-width: 0; overflow-y: auto; border-left: 1px solid #e1e4ed; }
 .tree-toolbar { padding: 12px 24px; justify-content: space-between; border-top: 1px solid #e6e8ee; }
 .tree-legend { font-size: 14px; }
 .tree-legend span { display: inline-flex; align-items: center; gap: 8px; }
 .tree-key { display: inline-block; width: 20px; border-top: 3px solid #187653; }
 .tree-key.unsuccessful { border-top: 3px dashed #7c688d; }
 .tree-result { margin: 0; padding: 10px 24px; font-size: 16px; font-weight: 600; background: #f1f3f9; }
-.tree-surface { position: relative; background: #fafbfe; border-block: 1px solid #e6e8ee; }
-#search-tree { display: block; width: 100%; height: 520px; touch-action: none; cursor: grab; }
+.tree-surface { position: relative; flex: 1; min-height: 0; background: #fafbfe; border-block: 1px solid #e6e8ee; }
+#search-tree { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 #search-tree:active { cursor: grabbing; }
 #tree-empty { position: absolute; top: 40%; width: 100%; text-align: center; pointer-events: none; color: #62708a; }
 .tree-edge { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -58,30 +62,34 @@ footer { padding: 24px 0; color: #56647b; font-size: 14px; }
 .tree-node text { fill: #273447; font: 15px ui-monospace, monospace; pointer-events: none; }
 .tree-node.selected rect, .tree-node:focus rect { stroke: #5338be; stroke-width: 4; }
 .tree-help { padding: 12px 24px; font-size: 14px; color: #56647b; border-bottom: 1px solid #e6e8ee; }
-.tree-inspector { padding: 18px 24px; }
+.tree-inspector { display: flex; flex-direction: column; padding: 18px 16px; }
 .tree-inspector h3 { margin: 0 0 8px; font-size: 16px; }
 .tree-inspector p { margin: 0 0 12px; font-size: 14px; }
 .tree-inspector code { display: block; font-size: 16px; overflow-wrap: anywhere; }
-.tree-coloring { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tree-coloring { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; order: 2; }
 .tree-color { padding: 7px 10px; border: 1px solid #dce0e8; border-radius: 6px; font-size: 14px; }
 .tree-color.c0 { background: #f3f4f7; }
 .tree-color.c1 { background: #fff0d9; color: #74500b; }
 .tree-color.c2 { background: #ddf4ef; color: #176052; }
 .tree-color.c3 { background: #eee6ff; color: #583990; }
-.inspection-graph-figure { margin: 20px 0 0; }
+.inspection-graph-figure { margin: 20px 0 0; order: 1; }
 .inspection-graph-figure figcaption { margin-bottom: 10px; font-size: 16px; font-weight: 600; }
 .inspection-graph-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #e1e4ed; border-radius: 8px; background: #fafbfe; }
-.inspection-graph { display: block; }
+.inspection-graph { display: block; width: 100%; height: auto; }
 .inspection-edge { stroke: #97a1b2; stroke-width: 2; }
 .inspection-vertex circle { stroke: #465164; stroke-width: 1.5; }
 .inspection-vertex text { fill: #202b3d; font: 16px ui-monospace, Consolas, monospace; }
 .inspection-graph-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 14px; }
 .inspection-graph-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .inspection-graph-legend i { width: 14px; height: 14px; border: 1px solid #697386; border-radius: 50%; }
+@media (max-width: 800px) {
+  .tree-exploration { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .tree-pane { height: min(600px, 85vh); min-height: 480px; }
+  .node-inspection-panel { overflow-y: visible; border-left: 0; border-top: 1px solid #e1e4ed; }
+}
 @media (max-width: 650px) {
   main { margin-top: 22px; }
   .card-heading { align-items: flex-start; }
   .solver-controls { align-items: stretch; }
   .solver-controls label, .solver-controls select { width: 100%; }
-  #search-tree { height: 420px; }
 }

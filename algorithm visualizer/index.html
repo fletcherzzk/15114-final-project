@@ -42,17 +42,23 @@
       <p id="solver-status" class="solver-status" role="status" aria-live="polite">Ready. Edit the input above or load a solver test example.</p>
       <p id="tree-run-snapshot" class="tree-notice" hidden>The input changed during this run. Computation uses the input captured when you pressed Run.</p>
       <p id="tree-stale" class="tree-notice" hidden>This tree belongs to an earlier input. Run current graph to update it.</p>
-      <div class="tree-toolbar">
-        <div class="tree-legend"><span><i class="tree-key solution"></i>Successful path</span><span><i class="tree-key unsuccessful"></i>Unsuccessful explored branch</span></div>
-        <div class="tree-camera-controls"><button id="tree-zoom-in" class="button secondary small" aria-label="Zoom into search tree">+</button><button id="tree-zoom-out" class="button secondary small" aria-label="Zoom out of search tree">−</button><button id="tree-fit" class="button secondary small">Fit tree</button></div>
+      <div class="tree-exploration">
+        <div class="tree-pane">
+          <div class="tree-toolbar">
+            <div class="tree-legend"><span><i class="tree-key solution"></i>Successful path</span><span><i class="tree-key unsuccessful"></i>Unsuccessful explored branch</span></div>
+            <div class="tree-camera-controls"><button id="tree-zoom-in" class="button secondary small" aria-label="Zoom into search tree">+</button><button id="tree-zoom-out" class="button secondary small" aria-label="Zoom out of search tree">−</button><button id="tree-fit" class="button secondary small">Fit tree</button></div>
+          </div>
+          <p id="tree-result" class="tree-result" hidden></p>
+          <div class="tree-surface">
+            <p id="tree-empty">Your search tree will appear here.</p>
+            <svg id="search-tree" viewBox="0 0 1000 520" tabindex="0" aria-labelledby="tree-svg-title tree-svg-description"><title id="tree-svg-title">DFS search tree</title><desc id="tree-svg-description">Click or keyboard-activate a node to inspect its coloring. Scroll to zoom, drag to pan, or use the zoom buttons. Arrow keys pan the view.</desc></svg>
+          </div>
+          <div class="tree-help">Scroll to zoom · Drag to pan · Enter or Space to inspect · Arrow keys to pan · Vertices use zero-based indices</div>
+        </div>
+        <aside class="node-inspection-panel" aria-label="Selected node inspection">
+          <div id="tree-inspector" class="tree-inspector" aria-live="polite"><p>Select a node after running the solver. Color 0 means undetermined.</p></div>
+        </aside>
       </div>
-      <p id="tree-result" class="tree-result" hidden></p>
-      <div class="tree-surface">
-        <p id="tree-empty">Your search tree will appear here.</p>
-        <svg id="search-tree" viewBox="0 0 1000 520" tabindex="0" aria-labelledby="tree-svg-title tree-svg-description"><title id="tree-svg-title">DFS search tree</title><desc id="tree-svg-description">Click or keyboard-activate a node to inspect its coloring. Scroll to zoom, drag to pan, or use the zoom buttons. Arrow keys pan the view.</desc></svg>
-      </div>
-      <div class="tree-help">Scroll to zoom · Drag to pan · Enter or Space to inspect · Arrow keys to pan · Vertices use zero-based indices</div>
-      <div id="tree-inspector" class="tree-inspector" aria-live="polite"><p>Select a node after running the solver. Color 0 means undetermined.</p></div>
       <p id="tree-source" class="tree-source">Input stays editable. Inspecting a tree node preserves your initial coloring.</p>
     </section>
     <footer>All computation runs inside your browser. No backend or graph representation application is needed.</footer>
