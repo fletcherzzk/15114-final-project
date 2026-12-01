@@ -69,3 +69,4 @@ Also, I noticed that HTML is not able to run C++, which is very surprising to me
 ## Step 6: implementing the frontend
 I wrote a spec
 Running C++ on the backend was easier than I thought
+I made sure that when deployed on github, backend code will not be accessed.
