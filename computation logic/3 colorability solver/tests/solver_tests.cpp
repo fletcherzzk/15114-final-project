@@ -5,6 +5,8 @@
 
 using namespace sequential_3_col_tests;
 
+//Verifier for NP problems, cool!
+// This is general and Do not depend on implementation!
 void CheckCompleteColoring(const Graph& graph, const Coloring& initial,
                            const Coloring& complete) {
     for (int vertex = 0; vertex < graph.n; ++vertex) {
@@ -21,8 +23,27 @@ void CheckCompleteColoring(const Graph& graph, const Coloring& initial,
     }
 }
 
+// The rest parts requires specific implementation
+// The test logics are really really intact and good 
+// But the implementation detail constraints are there
+
+// AI written
+// These tests are logically sound and provide strong coverage
+// of the current solver design.
+//
+// However, beyond general solution verification, many tests
+// rely on specific algorithmic behaviors, including vertex
+// ordering, candidate color ordering, symmetry breaking,
+// and exact trace history.
+//
+// Therefore, they are intentionally strict and may require
+// updates if the search algorithm changes in the future.
+
+
 // Every fixture runs with tracing both enabled and disabled. Validate inputs
 // after EACH execution, so the second run cannot hide mutation from the first.
+// This function checks data structure use
+// Make sure that we have immutable data structure with correct trace
 SolveResult SolveAndCheckBothModes(const Graph& graph, const Coloring& initial,
                                   bool expected_colorable) {
     const Graph original_graph = graph;
@@ -46,6 +67,7 @@ SolveResult SolveAndCheckBothModes(const Graph& graph, const Coloring& initial,
     return traced;
 }
 
+//Checks whether trace is correct
 void CheckTraceEntry(const TraceEntry& entry, const Coloring& parent,
                      int vertex, int candidate_color, int stack_depth) {
     CHECK(SameColoring(entry.frame.coloring, parent));
@@ -54,6 +76,8 @@ void CheckTraceEntry(const TraceEntry& entry, const Coloring& parent,
     CHECK(entry.stack_depth == stack_depth);
 }
 
+//This make sure that everything is correct even when we skip a vertex
+//This is a bit too strict, but works
 void TestVertexSelection() {
     Coloring coloring;
     coloring.colors[0] = 3;
@@ -66,6 +90,9 @@ void TestVertexSelection() {
     CHECK(SelectUndeterminedVertex(coloring, 4) == 4);
 }
 
+// Very very good test cases
+// This requires: deep backtracking, symmetry breaking
+// And the graph is simple
 void TestColorableGraphWithBacktracking() {
     /*
     Complete active adjacency matrix (n = 5):
@@ -111,6 +138,7 @@ void TestColorableGraphWithBacktracking() {
     CheckTraceEntry(result.trace[8], Coloring{{1, 2, 2, 1, 0}}, 4, 3, 3);
 }
 
+// Really good counterexample, wonderful
 void TestNonColorableClique() {
     /*
     Complete active adjacency matrix (n = 4):
@@ -139,6 +167,7 @@ void TestNonColorableClique() {
     CheckTraceEntry(result.trace[3], Coloring{{1, 3, 0, 0}}, 2, 2, 1);
 }
 
+//Checks subprobelm (Not changing color when symmetry breaking is not needed)
 void TestExtendablePartialColoring() {
     /*
     Complete active adjacency matrix (n = 3):
@@ -169,6 +198,7 @@ void TestExtendablePartialColoring() {
     CheckTraceEntry(result.trace[1], Coloring{{1, 0, 2}}, 1, 3, 1);
 }
 
+//A graph that is itself coloring, but a bad initial coloring is given
 void TestNonExtendablePartialColoring() {
     /*
     Complete active adjacency matrix (n = 4):
@@ -309,6 +339,7 @@ void TestMaximumVertexCount() {
     CHECK(SameColoring(result.coloring, expected_parent));
 }
 
+//Testing on a deep stack, thoroughly testing call stack
 void TestTraceBeyondCallStackCapacity() {
     /*
     Complete active adjacency matrix (n = 7):

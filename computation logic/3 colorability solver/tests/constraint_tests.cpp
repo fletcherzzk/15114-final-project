@@ -3,6 +3,9 @@
 
 using namespace sequential_3_col_tests;
 
+//this check whether both ends conflicts can be detected
+//Interestingly, checking conflicts does not even requires there 
+// to be an edge, which is a bit too STRICT, but ok 
 void TestConflictsAtEitherEndOfActiveStorage() {
     /*
     Complete active adjacency matrix (n = 32):
@@ -64,6 +67,11 @@ void TestConflictsAtEitherEndOfActiveStorage() {
     CHECK(SameColoring(coloring, original_coloring));
 }
 
+
+
+//This even also checks whether we use the 32 length array incorrectly
+//Check whether we assume data that do not exist
+//This is really good!
 void TestNonNeighborsUndeterminedAndInactiveEntries() {
     /*
     Complete active adjacency matrix (n = 4):
@@ -74,9 +82,9 @@ void TestNonNeighborsUndeterminedAndInactiveEntries() {
         {0, 0, 0, 0}
     };
 
-    Expected final coloring from Solve_3_COL (n = 4):
+    Using coloring:
     int colors[4] = {
-        1, 2, 1, 2
+        1, 0, 0, 2
     };
     */
     Graph graph;
