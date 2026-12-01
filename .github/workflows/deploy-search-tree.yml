@@ -1,0 +1,38 @@
+name: Deploy Search Tree Visualizer
+on:
+  workflow_dispatch:
+    inputs:
+      backend_url:
+        description: HTTPS backend base URL
+        required: true
+        type: string
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: search-tree-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate backend-only frontend
+        working-directory: algorithm visualizer
+        env:
+          BACKEND_URL: ${{ inputs.backend_url }}
+        run: npm run build:pages
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: algorithm visualizer/dist
+      - name: Deploy generated files only
+        id: deployment
+        uses: actions/deploy-pages@v4

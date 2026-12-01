@@ -2,6 +2,11 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+  const deployment = window.SearchTreeDeployment;
+  const backendOnly = deployment?.backendOnly === true;
+  const getExample = index => backendOnly
+    ? JSON.parse(JSON.stringify(deployment.examples[index]))
+    : window.LocalComputation.getExample(index);
   const view = new window.SearchTreeView($('search-tree'), $('tree-inspector'));
   let active;
   let displayedInput;
@@ -18,7 +23,7 @@
     $('run-local-solver').disabled = value;
     $('cancel-local-solver').disabled = !value;
     $('run-solver-example').disabled = value;
-    $('execution-mode').disabled = value;
+    $('execution-mode').disabled = backendOnly || value;
     $('backend-url').disabled = value;
     $('search-tree-panel').setAttribute('aria-busy', String(value));
   }
@@ -34,7 +39,7 @@
       return;
     }
     const signature = fingerprint(input);
-    const backend = $('execution-mode').value === 'backend';
+    const backend = backendOnly || $('execution-mode').value === 'backend';
     const mode = backend ? 'Backend Mode' : 'Local Mode';
     const controller = new AbortController();
     active = controller;
@@ -67,7 +72,7 @@
   $('run-local-solver').addEventListener('click', run);
   $('cancel-local-solver').addEventListener('click', () => active?.abort());
   $('execution-mode').addEventListener('change', () => {
-    const backend = $('execution-mode').value === 'backend';
+    const backend = backendOnly || $('execution-mode').value === 'backend';
     $('backend-url-field').hidden = !backend;
     $('execution-badge').textContent = backend ? 'BACKEND C++' : 'LOCAL C++';
     $('execution-help').textContent = backend
@@ -75,7 +80,7 @@
       : 'Local Mode runs in your browser and needs no backend.';
   });
   $('run-solver-example').addEventListener('click', () => {
-    const input = window.LocalComputation.getExample(Number($('solver-example').value));
+    const input = getExample(Number($('solver-example').value));
     window.SolverInput.loadInput(input);
     run();
   });
@@ -83,5 +88,11 @@
   $('tree-zoom-out').addEventListener('click', () => view.zoom(1.25));
   $('tree-fit').addEventListener('click', () => view.fit());
   document.addEventListener('solver-input-change', updateStale);
-  window.SolverInput.loadInput(window.LocalComputation.getExample(0));
+  if (backendOnly) {
+    $('execution-mode').value = 'backend';
+    $('execution-mode').disabled = true;
+    $('backend-url').value = deployment.backendUrl;
+    $('execution-mode').dispatchEvent(new Event('change'));
+  }
+  window.SolverInput.loadInput(getExample(0));
 })();

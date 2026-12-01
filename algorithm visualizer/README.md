@@ -90,20 +90,58 @@ selects a provider before passing its result to the unchanged `tree-view.js`.
 
 ## Static hosting on GitHub Pages
 
-Publish the contents of this frontend directory as a static site, or copy these
-runtime files to a Pages deployment artifact: `index.html`, `styles.css`,
-`local-solver-bundle.js`, `local-computation.js`, `backend-computation.js`,
-`solver-input.js`, `tree-view.js`, and `tree-controller.js`. All asset references
-are relative, so a repository subpath works. No npm build or backend is needed
-for deployment or Local Mode. Do not publish `node_modules`, `local/build`, or
-the backend's virtual environment and native build directory.
+Deploy only the generated `algorithm visualizer/dist/` directory. From this
+frontend directory, with Node.js installed (no npm install required):
+
+```powershell
+$env:BACKEND_URL = 'https://your-backend.example'
+npm.cmd run build:pages
+```
+
+On Linux/macOS: `BACKEND_URL=https://your-backend.example npm run build:pages`.
+The URL must be supplied explicitly. For a local deployment preview, use
+`http://127.0.0.1:5000`, then serve `dist` with
+`python -m http.server 5174 --bind 127.0.0.1 --directory dist`.
+
+The script replaces only its fixed `dist/` output directory, which is ignored
+by Git. It copies the shared renderer, controller, input parser, stylesheet,
+and backend transport; generates HTML and `deployment-config.js`; and extracts
+the existing example inputs at build time. It excludes the WASM bundle, local
+worker/provider/build code, tests, and dependencies. The generated page hides
+the mode selector, removes its Local option, and forces Backend Mode in the
+shared controller. The backend URL initializes from the build configuration
+and remains editable through the existing URL field.
+
+Source files are never overwritten by the build. The development page does
+not load `dist/` or a deployment config and retains both modes. You can delete
+all of `dist/` at any time; regenerate it rather than editing generated files.
+All deployed asset paths are relative, including under a Pages repository path.
+
+To deploy:
+
+1. Push these changes to GitHub and set **Settings → Pages → Source** to
+   **GitHub Actions**.
+2. Under **Actions**, choose **Deploy Search Tree Visualizer**, then **Run
+   workflow**, supplying your HTTPS backend base URL.
+3. The workflow generates `dist/`, uploads only that directory, and deploys it
+   to the `github-pages` environment. Use the URL shown by the completed job.
+
+The workflow runs manually so publishing is explicit. It needs neither a C++
+compiler nor Emscripten. A different Pages pipeline should likewise publish
+only `dist/`, never the frontend source directory.
 
 For Backend Mode on Pages, host Flask separately behind a public HTTPS endpoint
 and set its `ALLOWED_ORIGINS` to your Pages origin, for example
 `https://your-name.github.io` (no repository path). Enter that backend's HTTPS
-base URL in the frontend. Flask serves API endpoints only. Pages does not run
+base URL when building. Flask serves API endpoints only. Pages does not run
 Python or native executables. Public hosting and HTTPS deployment were not
 performed as part of this implementation.
+
+Deployment verification: `npm test` includes a generated-site test that checks
+the asset allowlist, source immutability, forced Backend Mode, both examples,
+and both development modes after deleting `dist/`. `npm run test:backend` also
+runs the generated site against the real Flask/native pipeline. UI checks use
+jsdom; publishing to GitHub Pages is not performed by these tests.
 
 ## Independent tests and rebuilding
 

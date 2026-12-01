@@ -6,6 +6,8 @@ const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { workspace } = require('./backend-workspace.cjs');
 const { runLocal } = require('./local-runtime.cjs');
+const { build } = require('../build-pages.cjs');
+const fs = require('node:fs');
 
 test('live frontend → HTTP → Flask → native C++ matches shipped Local Mode for fixtures and custom inputs', async t => {
   const script = path.resolve(__dirname, '../../backend/tests/serve_for_tests.py');
@@ -73,6 +75,18 @@ test('live frontend → HTTP → Flask → native C++ matches shipped Local Mode
   await done();
   assert.match($('solver-status').textContent, /conflicting edge/);
   assert.equal($('search-tree').innerHTML, previous);
+  const dist = build(baseUrl);
+  const deployed = workspace(t, (url, options) => fetch(url, options), dist);
+  assert.equal(deployed.window.LocalComputation, undefined);
+  for (const index of [0, 1]) {
+    deployed.$('solver-example').value = String(index);
+    deployed.$('run-solver-example').click();
+    await deployed.done();
+    assert.match(deployed.$('tree-source').textContent, /Backend Mode/);
+    assert.match(deployed.$('tree-result').textContent, index === 0 ? /10 explored states/ : /5 explored states/);
+  }
+  assert.equal(fs.lstatSync(dist).isSymbolicLink(), false);
+  fs.rmSync(dist, { recursive: true });
   server.kill();
   await once(server, 'exit');
   window.SolverInput.loadInput(inputs[0]);

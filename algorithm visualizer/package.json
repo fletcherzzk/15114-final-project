@@ -4,6 +4,7 @@
   "private": true,
   "description": "Independent browser-local C++ search tree visualizer",
   "scripts": {
+    "build:pages": "node build-pages.cjs",
     "test": "node --test tests/*.test.cjs",
     "test:backend": "node --test tests/backend-integration.cjs",
     "build:local": "node local/build-local.cjs"
