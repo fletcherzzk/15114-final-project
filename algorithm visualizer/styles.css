@@ -36,6 +36,7 @@ footer { padding: 24px 0; color: #56647b; font-size: 14px; }
 .solver-controls, .tree-toolbar, .tree-legend, .tree-camera-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .solver-controls { padding: 20px 24px 4px; }
 .solver-controls label { font-size: 14px; font-weight: 600; }
+.solver-controls input { max-width: 100%; width: 300px; padding: 10px; border: 1px solid #d9dce6; border-radius: 8px; font: inherit; }
 .solver-controls select { max-width: 100%; min-width: 0; padding: 10px; border: 1px solid #d9dce6; border-radius: 8px; background: white; font: inherit; font-size: 14px; }
 .solver-status, .tree-source, .tree-notice { margin: 12px 24px; font-size: 14px; line-height: 1.6; }
 .tree-notice { border-left: 3px solid #a86708; background: #fff6df; padding: 10px 14px; color: #70450a; }

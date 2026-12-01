@@ -1,11 +1,14 @@
-# Search Tree Visualizer — Stage 4B
+# Search Tree Visualizer — Stages 4B and 4C
 
 This is an independent frontend application in `algorithm visualizer`. It
 reuses the Stage 4B C++ adapter, bundled WebAssembly worker, tree renderer,
 and computation tests. Its only input controls are vertex count, an edge list,
 and initial coloring. It has no dependency on the Graph Representation
 Visualizer and contains no matrix visualization or node-link graph editor.
-Stage 4C has not been started.
+Stage 4C adds an optional Flask API in `../backend`. Local Mode remains the
+default and works without that backend. Both modes use the same tree renderer.
+See [backend/README.md](../backend/README.md) for native compilation, backend
+startup, API details, resource limits, and the Stage 4C implementation report.
 
 ## Run locally
 
@@ -19,8 +22,11 @@ If your browser restricts local files, serve static files from the repository ro
 py -3 -m http.server 5174 --bind 127.0.0.1 --directory "algorithm visualizer"
 ```
 
-Open <http://127.0.0.1:5174>. Computation runs inside the browser, with no API
-calls. The other visualizer can be opened separately and is never required.
+Open <http://127.0.0.1:5174>. In **Local Mode**, computation runs inside the
+browser, with no API calls. For **Backend Mode**, start the separately compiled
+backend, select that mode, and enter its base URL (default
+`http://127.0.0.1:5000`). The same input, example, inspection, and camera controls
+work in both modes. The other visualizer is never required.
 
 1. Enter a vertex count from 1 to 32. Vertex indices start at 0.
 2. Enter one edge per line, such as `0 2`. Blank means no edges. Self-loops,
@@ -38,7 +44,10 @@ calls. The other visualizer can be opened separately and is never required.
    muted nodes and dashed edges mark unsuccessful explored branches.
 6. Scroll to zoom, drag to pan, or use zoom buttons and **Fit tree**.
    Enter/Space inspects a focused node; arrow keys pan the view.
-7. **Cancel run** terminates computation and preserves the last completed tree.
+7. **Cancel run** terminates local computation or aborts the backend request,
+   and preserves the last completed tree. Backend computation continues until
+   completion or the server's 10-second timeout. Mode and backend URL controls
+   are locked during a run; graph input stays editable.
    Editing input marks results that use an earlier input. Inspection does not
    change your initial coloring. Empty traces render one root.
 
@@ -75,7 +84,26 @@ C++ pipeline as custom input. No JavaScript solver or precomputed result is used
 
 The version-1 result interface is unchanged: vertex count, `colorable`,
 `traceCount`, reconstructed `nodes`, `solutionPath`, and `solution` or null.
-Computation stays separate from visualization. No backend provider is included.
+Computation stays separate from visualization. `backend-computation.js` sends
+JSON to the API and returns that same version-1 interface; `tree-controller.js`
+selects a provider before passing its result to the unchanged `tree-view.js`.
+
+## Static hosting on GitHub Pages
+
+Publish the contents of this frontend directory as a static site, or copy these
+runtime files to a Pages deployment artifact: `index.html`, `styles.css`,
+`local-solver-bundle.js`, `local-computation.js`, `backend-computation.js`,
+`solver-input.js`, `tree-view.js`, and `tree-controller.js`. All asset references
+are relative, so a repository subpath works. No npm build or backend is needed
+for deployment or Local Mode. Do not publish `node_modules`, `local/build`, or
+the backend's virtual environment and native build directory.
+
+For Backend Mode on Pages, host Flask separately behind a public HTTPS endpoint
+and set its `ALLOWED_ORIGINS` to your Pages origin, for example
+`https://your-name.github.io` (no repository path). Enter that backend's HTTPS
+base URL in the frontend. Flask serves API endpoints only. Pages does not run
+Python or native executables. Public hosting and HTTPS deployment were not
+performed as part of this implementation.
 
 ## Independent tests and rebuilding
 
@@ -85,6 +113,21 @@ From `algorithm visualizer`:
 npm.cmd ci
 npm.cmd test
 ```
+
+With the native executable built and Flask installed, also run the complete
+local frontend/API/native pipeline. From this directory in PowerShell:
+
+```powershell
+$env:BACKEND_PYTHON = (Resolve-Path '../backend/.venv/Scripts/python.exe').Path
+npm.cmd run test:backend
+```
+
+On macOS/Linux use `BACKEND_PYTHON=../backend/.venv/bin/python npm run test:backend`.
+This test starts its own temporary loopback backend, compares complete WASM and
+native results for both examples and four custom inputs, drives both providers
+through the actual controller and renderer in jsdom, and checks errors and
+Local Mode after shutting down the backend. Normal `npm test` stays independent
+of Python, the native build, and a running backend.
 
 Use `npm` outside Windows. This application has its own package, lockfile, and
 jsdom development dependency. Tests resolve dependencies from its own
@@ -111,7 +154,7 @@ and run `npm run build:local`. Node.js is required; npm packages are not needed
 to build. Sources come from `../computation logic`; generated assets and
 intermediates stay here. Source fingerprints detect stale bundles in tests.
 
-## Refactor results and scope
+## Stage 4B refactor record
 
 - **Search Tree Visualizer: 12 tests passed**, including actual shipped WASM,
   both fixtures, custom partial coloring at size 32, immediate outcomes,

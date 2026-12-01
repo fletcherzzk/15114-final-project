@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Run the local C++ three-colorability solver and inspect its reconstructed DFS search tree.">
+  <meta name="description" content="Run the C++ three-colorability solver locally or through a backend and inspect its DFS search tree.">
   <title>Search Tree Visualizer</title>
   <link rel="stylesheet" href="styles.css">
   <script src="local-solver-bundle.js" defer></script>
   <script src="local-computation.js" defer></script>
+  <script src="backend-computation.js" defer></script>
   <script src="solver-input.js" defer></script>
   <script src="tree-view.js" defer></script>
   <script src="tree-controller.js" defer></script>
@@ -15,7 +16,7 @@
 <body>
   <main>
     <header class="page-heading">
-      <p class="eyebrow">LOCAL SEARCH EXPLORER</p>
+      <p class="eyebrow">SEARCH EXPLORER</p>
       <h1>Search Tree Visualizer</h1>
       <p>Enter a graph and initial coloring, run the C++ solver, and inspect the states it explored.</p>
     </header>
@@ -31,7 +32,13 @@
       </div>
     </section>
     <section id="search-tree-panel" class="card search-tree-card" aria-labelledby="search-tree-title" aria-busy="false">
-      <div class="card-heading"><div><h2 id="search-tree-title">Explore the solver’s search</h2><p>Select an explored state to inspect its coloring.</p></div><span class="mini-badge">LOCAL C++</span></div>
+      <div class="card-heading"><div><h2 id="search-tree-title">Explore the solver’s search</h2><p>Select an explored state to inspect its coloring.</p></div><span id="execution-badge" class="mini-badge">LOCAL C++</span></div>
+      <div class="solver-controls">
+        <label for="execution-mode">Execution mode</label>
+        <select id="execution-mode" aria-describedby="execution-help"><option value="local">Local Mode</option><option value="backend">Backend Mode</option></select>
+        <label id="backend-url-field" for="backend-url" hidden>Backend base URL <input id="backend-url" type="url" value="http://127.0.0.1:5000" placeholder="https://your-backend.example" aria-describedby="execution-help"></label>
+      </div>
+      <p id="execution-help" class="solver-status">Local Mode runs in your browser and needs no backend.</p>
       <div class="solver-controls">
         <button id="run-local-solver" class="button primary" type="button">Run current graph</button>
         <button id="cancel-local-solver" class="button secondary" type="button" disabled>Cancel run</button>
@@ -61,7 +68,7 @@
       </div>
       <p id="tree-source" class="tree-source">Input stays editable. Inspecting a tree node preserves your initial coloring.</p>
     </section>
-    <footer>All computation runs inside your browser. No backend or graph representation application is needed.</footer>
+    <footer>Local Mode computes in your browser. Backend Mode sends your graph and initial coloring to the configured server.</footer>
   </main>
   <noscript><p>Enable JavaScript to enter a graph, run the local solver, and view its search tree.</p></noscript>
 </body>

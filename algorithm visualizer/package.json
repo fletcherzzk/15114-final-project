@@ -5,6 +5,7 @@
   "description": "Independent browser-local C++ search tree visualizer",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
+    "test:backend": "node --test tests/backend-integration.cjs",
     "build:local": "node local/build-local.cjs"
   },
   "devDependencies": {

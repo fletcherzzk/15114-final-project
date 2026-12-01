@@ -139,15 +139,54 @@ Extend the existing GitHub Actions workflow to include the tree reconstruction t
 
 ## 4. Stage 4C — Backend Integration
 
-- In backend-connected mode, all C++ computation logic, including the solver and search tree reconstruction module, must execute on the server side.
-- The backend is responsible for invoking the C++ computational modules and transferring their results to the frontend.
-- The frontend receives the reconstructed search tree through the backend API and is responsible for visualization and user interaction.
-- Reuse the visualization implementation developed in Stage 4B.
+### 4.1 Backend Architecture
+
+- Use Python Flask for the backend.
+- In backend-connected mode, all C++ computation logic must execute on the server side. 
+- The frontend must communicate with the backend exclusively through API requests and must not execute or access the native C++ executable.
+- Use Python's standard `subprocess` library to invoke the compiled executable.
+- Reuse the existing C++ adapter, input validation, and serialization logic wherever appropriate.
+
+
+
+### 4.2 Data Interface
+
+- Use JSON for frontend-backend communication.
+- Transfer the graph and initial coloring from the frontend to the backend.
+- Invoke the existing `Solve_3_COL()` with trace recording enabled, followed by `BuildSearchTree()`.
+- Return the solver result and reconstructed search tree to the frontend.
+- Preserve the existing Stage 4B result interface wherever possible.
+- Independently validate backend inputs, including the validity of the initial partial coloring.
+- Handle invalid inputs, execution failures, computation timeouts, and excessive resource usage gracefully.
+
+### 4.3 Frontend Integration
+
+- Reuse the visualization implementation idea developed in Stage 4B, code for 4B can be changed
+- Allow users to choose between Local Mode and Backend Mode.
+- Backend Mode must invoke the native C++ executable through the Flask API.
+- Both modes must share the same visualization logic and compatible data interfaces.
+- Keep the Graph Representation Visualizer completely independent and unchanged.
+- Local Mode must remain fully functional without a running backend. Preserve the existing local computation mechanism and avoid unnecessary modifications to its implementation.
+
+### 4.4 Implementation Constraints
+
+- Create a separate backend directory.
+- Do not modify existing C++ computational modules or solver test files.
 - Do not duplicate solver or tree reconstruction logic in JavaScript or Python.
-- Keep the computation logic directory independent of the backend and frontend so that all C++ modules remain independently compilable and testable.
-- Do not modify existing C++ computational modules merely to facilitate backend integration. Use a separate integration layer if necessary.
-- Preserve the independent local visualization mode developed in Stage 4B.
-- Ensure that both local and backend-connected modes use the same visualization logic and compatible tree data formats.
+- Keep computation logic, backend integration, and frontend visualization separate.
+- The frontend must be independently deployable as a static website on GitHub Pages. The Flask backend must provide API endpoints only and must not be responsible for serving the frontend.
+- Prioritize simple and readable implementation over unnecessary infrastructure.
+- Preserve all existing Stage 4B functionality.
+
+### 4.5 Testing
+
+- Verify that the native C++ executable works independently.
+- Test the backend API using the two existing solver examples and custom graph inputs.
+- Verify that Local Mode and Backend Mode produce equivalent computational results.
+- Test invalid inputs and computation failure handling.
+- Test the complete frontend-backend-C++ workflow locally.
+- Provide clear instructions for compiling the executable, starting the backend, and running the application.
+
 
 ## 5. General Implementation Requirements
 

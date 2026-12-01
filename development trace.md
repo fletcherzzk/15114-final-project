@@ -66,4 +66,6 @@ I wrote a spec
 Interestingly, agent is trying to fuse the two visualizer, which is bad.
 Also, I noticed that HTML is not able to run C++, which is very surprising to me.
 
-
+## Step 6: implementing the frontend
+I wrote a spec
+Running C++ on the backend was easier than I thought

@@ -18,6 +18,8 @@
     $('run-local-solver').disabled = value;
     $('cancel-local-solver').disabled = !value;
     $('run-solver-example').disabled = value;
+    $('execution-mode').disabled = value;
+    $('backend-url').disabled = value;
     $('search-tree-panel').setAttribute('aria-busy', String(value));
   }
   async function run() {
@@ -32,14 +34,17 @@
       return;
     }
     const signature = fingerprint(input);
+    const backend = $('execution-mode').value === 'backend';
+    const mode = backend ? 'Backend Mode' : 'Local Mode';
     const controller = new AbortController();
     active = controller;
     runInput = signature;
     pending(true);
     updateStale();
-    $('solver-status').textContent = 'Running C++ locally… You can cancel or keep editing the graph.';
+    $('solver-status').textContent = `Running C++ in ${mode}… You can cancel or keep editing the graph.`;
     try {
-      const tree = await window.LocalComputation.solve(input, { signal: controller.signal });
+      const provider = backend ? window.BackendComputation : window.LocalComputation;
+      const tree = await provider.solve(input, { signal: controller.signal, baseUrl: $('backend-url').value });
       view.show(tree, input);
       displayedInput = signature;
       $('tree-empty').hidden = true;
@@ -48,7 +53,7 @@
       $('solver-status').textContent = tree.traceCount === 0
         ? (tree.colorable ? 'Immediate success: the root is the solution.' : 'Immediate failure: no child subproblem was entered.')
         : tree.colorable ? 'Search complete. The green path leads to the solution.' : 'Search exhausted. All explored branches are unsuccessful.';
-      $('tree-source').textContent = `Computed from ${input.n} vertices and initial coloring [${input.colors.join(', ')}]. Root includes symmetry breaking when applicable.`;
+      $('tree-source').textContent = `${mode}: computed from ${input.n} vertices and initial coloring [${input.colors.join(', ')}]. Root includes symmetry breaking when applicable.`;
     } catch (error) {
       $('solver-status').textContent = error.name === 'AbortError' ? 'Run cancelled. The last completed tree is preserved.' : error.message;
     } finally {
@@ -61,6 +66,14 @@
   }
   $('run-local-solver').addEventListener('click', run);
   $('cancel-local-solver').addEventListener('click', () => active?.abort());
+  $('execution-mode').addEventListener('change', () => {
+    const backend = $('execution-mode').value === 'backend';
+    $('backend-url-field').hidden = !backend;
+    $('execution-badge').textContent = backend ? 'BACKEND C++' : 'LOCAL C++';
+    $('execution-help').textContent = backend
+      ? 'Backend Mode sends inputs to this server. Cancel stops waiting; server computation ends within its time limit.'
+      : 'Local Mode runs in your browser and needs no backend.';
+  });
   $('run-solver-example').addEventListener('click', () => {
     const input = window.LocalComputation.getExample(Number($('solver-example').value));
     window.SolverInput.loadInput(input);
