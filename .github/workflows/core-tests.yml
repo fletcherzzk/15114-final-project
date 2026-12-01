@@ -30,3 +30,22 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror constraint_check.cpp sequential_solver.cpp example.cpp -o build/sequential_example
           ./build/sequential_example
+
+  search-tree-reconstruction:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: computation logic/search tree reconstruction
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and test reconstruction independently of solver execution
+        run: |
+          mkdir -p build
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror search_tree.cpp tests/search_tree_tests.cpp -o build/search_tree_tests
+          ./build/search_tree_tests
+      - name: Build and test reconstruction with existing solver fixtures
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror search_tree.cpp "../3 colorability solver/constraint_check.cpp" "../3 colorability solver/sequential_solver.cpp" tests/solver_integration_tests.cpp -o build/solver_integration_tests
+          ./build/solver_integration_tests

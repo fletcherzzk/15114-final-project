@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run the local C++ three-colorability solver and inspect its reconstructed DFS search tree.">
+  <title>Search Tree Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="local-solver-bundle.js" defer></script>
+  <script src="local-computation.js" defer></script>
+  <script src="solver-input.js" defer></script>
+  <script src="tree-view.js" defer></script>
+  <script src="tree-controller.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-heading">
+      <p class="eyebrow">LOCAL SEARCH EXPLORER</p>
+      <h1>Search Tree Visualizer</h1>
+      <p>Enter a graph and initial coloring, run the C++ solver, and inspect the states it explored.</p>
+    </header>
+    <section class="card input-card" aria-labelledby="input-title">
+      <div class="card-heading"><div><h2 id="input-title">Solver input</h2><p>Simple undirected graphs. Vertices are numbered from 0.</p></div></div>
+      <div id="solver-input" class="input-fields">
+        <label for="vertex-count">Number of vertices<input id="vertex-count" type="number" min="1" max="32" step="1" value="5" required aria-describedby="vertex-help"></label>
+        <p id="vertex-help">1–32 vertices. Every pair below must use vertices within this range.</p>
+        <label for="graph-edges">Edges<textarea id="graph-edges" spellcheck="false" aria-describedby="edges-help" placeholder="0 2&#10;1 3&#10;2 3"></textarea></label>
+        <p id="edges-help">One pair per line, such as 0 2. Leave empty for no edges. Self-loops and repeated edges are rejected.</p>
+        <label for="initial-colors">Initial coloring<textarea id="initial-colors" spellcheck="false" aria-describedby="colors-help" placeholder="[0, 0, 0, 0, 0]"></textarea></label>
+        <p id="colors-help">Enter one integer per vertex: 0 is undetermined, and 1–3 are colors. Use a JSON array or comma/space-separated integers. Leave empty to start with all vertices undetermined.</p>
+      </div>
+    </section>
+    <section id="search-tree-panel" class="card search-tree-card" aria-labelledby="search-tree-title" aria-busy="false">
+      <div class="card-heading"><div><h2 id="search-tree-title">Explore the solver’s search</h2><p>Select an explored state to inspect its coloring.</p></div><span class="mini-badge">LOCAL C++</span></div>
+      <div class="solver-controls">
+        <button id="run-local-solver" class="button primary" type="button">Run current graph</button>
+        <button id="cancel-local-solver" class="button secondary" type="button" disabled>Cancel run</button>
+        <label for="solver-example">Solver test example</label>
+        <select id="solver-example"><option value="0">TestColorableGraphWithBacktracking</option><option value="1">TestNonColorableClique</option></select>
+        <button id="run-solver-example" class="button secondary" type="button">Load and run example</button>
+      </div>
+      <p id="solver-status" class="solver-status" role="status" aria-live="polite">Ready. Edit the input above or load a solver test example.</p>
+      <p id="tree-run-snapshot" class="tree-notice" hidden>The input changed during this run. Computation uses the input captured when you pressed Run.</p>
+      <p id="tree-stale" class="tree-notice" hidden>This tree belongs to an earlier input. Run current graph to update it.</p>
+      <div class="tree-toolbar">
+        <div class="tree-legend"><span><i class="tree-key solution"></i>Successful path</span><span><i class="tree-key unsuccessful"></i>Unsuccessful explored branch</span></div>
+        <div class="tree-camera-controls"><button id="tree-zoom-in" class="button secondary small" aria-label="Zoom into search tree">+</button><button id="tree-zoom-out" class="button secondary small" aria-label="Zoom out of search tree">−</button><button id="tree-fit" class="button secondary small">Fit tree</button></div>
+      </div>
+      <p id="tree-result" class="tree-result" hidden></p>
+      <div class="tree-surface">
+        <p id="tree-empty">Your search tree will appear here.</p>
+        <svg id="search-tree" viewBox="0 0 1000 520" tabindex="0" aria-labelledby="tree-svg-title tree-svg-description"><title id="tree-svg-title">DFS search tree</title><desc id="tree-svg-description">Click or keyboard-activate a node to inspect its coloring. Scroll to zoom, drag to pan, or use the zoom buttons. Arrow keys pan the view.</desc></svg>
+      </div>
+      <div class="tree-help">Scroll to zoom · Drag to pan · Enter or Space to inspect · Arrow keys to pan · Vertices use zero-based indices</div>
+      <div id="tree-inspector" class="tree-inspector" aria-live="polite"><p>Select a node after running the solver. Color 0 means undetermined.</p></div>
+      <p id="tree-source" class="tree-source">Input stays editable. Inspecting a tree node preserves your initial coloring.</p>
+    </section>
+    <footer>All computation runs inside your browser. No backend or graph representation application is needed.</footer>
+  </main>
+  <noscript><p>Enable JavaScript to enter a graph, run the local solver, and view its search tree.</p></noscript>
+</body>
+</html>

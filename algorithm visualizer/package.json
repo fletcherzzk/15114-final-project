@@ -1,0 +1,13 @@
+{
+  "name": "local-search-tree-visualizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent browser-local C++ search tree visualizer",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build:local": "node local/build-local.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}
