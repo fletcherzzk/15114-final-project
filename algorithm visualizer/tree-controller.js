@@ -40,7 +40,7 @@
     $('solver-status').textContent = 'Running C++ locally… You can cancel or keep editing the graph.';
     try {
       const tree = await window.LocalComputation.solve(input, { signal: controller.signal });
-      view.show(tree);
+      view.show(tree, input);
       displayedInput = signature;
       $('tree-empty').hidden = true;
       $('tree-result').hidden = false;

@@ -29,7 +29,11 @@ calls. The other visualizer can be opened separately and is never required.
    comma/space-separated integers. Colors are 0–3; 0 means undetermined.
    Blank coloring means all vertices start undetermined.
 4. Press **Run current graph**, or select a fixture and **Load and run example**.
-5. Select a tree node to inspect its coloring, including undetermined entries.
+5. Select a tree node to inspect its numerical coloring array and a read-only
+   node-link diagram of the original graph. Undetermined vertices are gray;
+   colors 1–3 are orange, teal, and purple, with vertex indices always visible.
+   The circular layout stays fixed across nodes. The diagram uses the input
+   captured for that run, even if you edit the input afterward.
    Green nodes and solid green edges mark the successful solution path;
    muted nodes and dashed edges mark unsuccessful explored branches.
 6. Scroll to zoom, drag to pan, or use zoom buttons and **Fit tree**.
@@ -64,8 +68,10 @@ C++ pipeline as custom input. No JavaScript solver or precomputed result is used
   as a string, enabling Blob-worker startup without fetching other files.
 - `tree-controller.js` retains run state, outcome messages, and stale-result
   notices, now connected to the basic inputs instead of the graph editor.
-- `tree-view.js` is moved unchanged. It only handles layout, SVG rendering,
-  inspection, and the camera; ancestry and solution paths come from C++.
+- `tree-view.js` handles layout, SVG rendering, inspection, and the camera;
+  ancestry and solution paths come from C++. Its read-only inspector reuses
+  the run's adjacency data and the selected node's stored coloring. It does
+  not modify input, calculate a coloring, or provide graph editing.
 
 The version-1 result interface is unchanged: vertex count, `colorable`,
 `traceCount`, reconstructed `nodes`, `solutionPath`, and `solution` or null.
@@ -107,10 +113,11 @@ intermediates stay here. Source fingerprints detect stale bundles in tests.
 
 ## Refactor results and scope
 
-- **Search Tree Visualizer: 10 tests passed**, including actual shipped WASM,
+- **Search Tree Visualizer: 12 tests passed**, including actual shipped WASM,
   both fixtures, custom partial coloring at size 32, immediate outcomes,
   validation, cancellation/errors, stale input, node inspection, zoom/pan/fit,
-  and a supplied 2,001-node layout.
+  a supplied 2,001-node layout, read-only graph coloring inspection, fixed
+  vertex positions, and run-snapshot preservation after input edits.
 - **Graph Representation Visualizer: all 28 original tests passed** independently,
   including Python export. Existing tests were not modified.
 - The standalone rebuild command passed with Emscripten 4.0.21, C++17, and

@@ -212,3 +212,81 @@ test('provider reports missing bundle, startup failure, worker failure, and pre-
   assert.ok(failed.terminated);
   assert.equal(revoked.length, 2);
 });
+
+test('node inspector draws the original graph with fixed positions, stored colors, and no editing', async t => {
+  const { $, window, document, done, pointer, workers } = workspace(t);
+  $('run-solver-example').click();
+  await done();
+  const original = JSON.stringify(window.SolverInput.getInput());
+  const vertex = index => document.querySelector(`[data-inspection-vertex="${index}"]`);
+  const geometry = () => [...document.querySelectorAll('.inspection-vertex')].map(node => node.getAttribute('transform'));
+  const positions = geometry();
+  assert.equal(document.querySelectorAll('.inspection-vertex').length, 5);
+  assert.equal(document.querySelectorAll('.inspection-edge').length, 6);
+  assert.deepEqual([...document.querySelectorAll('.inspection-edge')].map(edge => [Number(edge.dataset.first), Number(edge.dataset.second)]),
+    [[0,2], [0,4], [1,3], [2,3], [2,4], [3,4]]);
+  assert.deepEqual([...document.querySelectorAll('.inspection-vertex text')].map(node => node.textContent), ['0','1','2','3','4']);
+  assert.equal(vertex(0).querySelector('circle').getAttribute('fill'), '#f2b35a');
+  assert.equal(vertex(1).querySelector('circle').getAttribute('fill'), '#d1d5db');
+  assert.match(vertex(1).getAttribute('aria-label'), /undetermined \(0\)/);
+  document.querySelector('[data-tree-node="5"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  assert.deepEqual(geometry(), positions);
+  assert.equal($('tree-inspector').querySelector('code').textContent, '[1, 1, 3, 2, 0]');
+  assert.deepEqual([...document.querySelectorAll('.inspection-vertex')].map(node => Number(node.dataset.color)), [1,1,3,2,0]);
+  assert.deepEqual([...document.querySelectorAll('.inspection-vertex circle')].map(node => node.getAttribute('fill')),
+    ['#f2b35a', '#f2b35a', '#a28ae8', '#64c4bb', '#d1d5db']);
+  // The graph itself offers no interaction that can alter a coloring/layout.
+  const figure = document.querySelector('.inspection-graph-figure');
+  assert.equal(figure.querySelector('button, input, textarea, select, [role="button"]'), null);
+  pointer(vertex(4), 'pointerdown', 100, 100);
+  pointer(vertex(4), 'pointermove', 200, 200);
+  pointer(vertex(4), 'pointerup', 200, 200);
+  vertex(4).dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  assert.deepEqual(geometry(), positions);
+  assert.equal(vertex(4).dataset.color, '0');
+  document.querySelector('[data-tree-node="9"]').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  assert.deepEqual(geometry(), positions);
+  assert.equal($('tree-inspector').querySelector('code').textContent, '[1, 2, 2, 1, 3]');
+  assert.equal(document.querySelectorAll('.inspection-vertex[data-color="0"]').length, 0);
+  assert.equal(JSON.stringify(window.SolverInput.getInput()), original);
+  assert.equal(JSON.stringify(workers[0].input), original);
+  // Re-inspecting the earlier state retains its stored, undetermined vertex.
+  document.querySelector('[data-tree-node="5"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  assert.equal(vertex(4).dataset.color, '0');
+});
+
+test('inspector uses the run snapshot after edits and fits labeled graphs at sizes 1 and 32', async t => {
+  const { $, window, document, done, change } = workspace(t);
+  $('run-solver-example').click();
+  // Change the draft while the C++ worker is still computing the five-vertex example.
+  change($('vertex-count'), '1');
+  change($('graph-edges'), '');
+  change($('initial-colors'), '');
+  await done();
+  assert.equal($('tree-stale').hidden, false);
+  document.querySelector('[data-tree-node="5"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  assert.equal(document.querySelectorAll('.inspection-vertex').length, 5);
+  assert.equal(document.querySelectorAll('.inspection-edge').length, 6);
+  assert.equal($('vertex-count').value, '1');
+  assert.equal($('initial-colors').value, '');
+  $('run-local-solver').click();
+  await done();
+  assert.equal(document.querySelectorAll('.inspection-vertex').length, 1);
+  assert.equal(document.querySelectorAll('.inspection-edge').length, 0);
+  assert.equal(document.querySelector('.inspection-vertex').getAttribute('transform'), 'translate(180,180)');
+  // At the maximum input size, labels and circles must remain separated/in bounds.
+  change($('vertex-count'), '32');
+  change($('graph-edges'), '0 31');
+  $('run-local-solver').click();
+  await done();
+  assert.equal(document.querySelectorAll('.inspection-vertex').length, 32);
+  assert.equal(document.querySelectorAll('.inspection-edge').length, 1);
+  assert.equal(document.querySelector('[data-inspection-vertex="31"] text').textContent, '31');
+  const size = Number(document.querySelector('.inspection-graph').getAttribute('width'));
+  const points = [...document.querySelectorAll('.inspection-vertex')].map(node => node.getAttribute('transform').match(/translate\(([^,]+),([^)]+)\)/).slice(1).map(Number));
+  for (const [i, [x, y]] of points.entries()) {
+    assert.ok(x >= 20 && x <= size - 20 && y >= 20 && y <= size - 20);
+    for (const [otherX, otherY] of points.slice(i + 1)) assert.ok(Math.hypot(x - otherX, y - otherY) > 40);
+  }
+  assert.deepEqual(Array.from(window.SolverInput.getInput().colors), Array(32).fill(0));
+});

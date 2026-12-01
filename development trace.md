@@ -62,5 +62,8 @@ I will build a timer if time allows
 The reason is that without parallel version, timing and performance analysis are not that important
 
 ## Step 8: algorithm visuallizer
-I wrote a spec 
+I wrote a spec
+Interestingly, agent is trying to fuse the two visualizer, which is bad.
+Also, I noticed that HTML is not able to run C++, which is very surprising to me.
+
 
