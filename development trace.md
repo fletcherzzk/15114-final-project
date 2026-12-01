@@ -47,6 +47,20 @@ I have decided that I should have a spec for each separate part I want.
 Very interestingly:
 To visualize the test cases, I change the visualizer website to allow importing matrix and import coloring
 
+Checked test cases:
+The test logics are really really intact and good 
+But the implementation details are specified by test cases
+The test cases are bit too strict
+
 ## Note: Step 4 and 5 will be cancelled for 15114 project due to time list
 Another reason is that I realized developing a parallel solver might require some help from the visualizer
+
+## Note: Step 6 will be defered to the end
+
+## Note: Step 7 will be defered
+I will build a timer if time allows
+The reason is that without parallel version, timing and performance analysis are not that important
+
+## Step 8: algorithm visuallizer
+I wrote a spec 
 
