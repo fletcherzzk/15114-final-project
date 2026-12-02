@@ -1,5 +1,8 @@
 # Deployed link: https://fletcherzzk.github.io/15114-final-project/
 
+## SEE development_trace.md (It records my develepment process at a high level)
+
+
 ## What the project does:
 The project implements a backend solver program for 3-colorable(3COL) graph problem with style friendly to transferring hardware, such as using call stack instead of recursive call. 
 The also project implements a frontend algorithm visualization tool for the computation trace of the solver, and a frontend interactive visualization tool for displaying the graph corresponding to the adjacency matrix representation and tenary matrix representation.
