@@ -13,6 +13,7 @@ test('mode selection uses one renderer and preserves local independence, inspect
     return { ok: true, json: async () => runLocal(JSON.parse(options.body)) };
   });
   const { $, window, done, mode } = w;
+  $('backend-url').value = 'http://127.0.0.1:5000';
   assert.equal($('execution-mode').value, 'local');
   assert.equal($('backend-url-field').hidden, true);
   $('run-local-solver').click();

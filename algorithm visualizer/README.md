@@ -25,7 +25,8 @@ py -3 -m http.server 5174 --bind 127.0.0.1 --directory "algorithm visualizer"
 Open <http://127.0.0.1:5174>. In **Local Mode**, computation runs inside the
 browser, with no API calls. For **Backend Mode**, start the separately compiled
 backend, select that mode, and enter its base URL (default
-`http://127.0.0.1:5000`). The same input, example, inspection, and camera controls
+`https://algorithm-visualizer-pq4m.onrender.com`). For a local Flask server,
+change the URL to `http://127.0.0.1:5000`. The same input, example, inspection, and camera controls
 work in both modes. The other visualizer is never required.
 
 1. Enter a vertex count from 1 to 32. Vertex indices start at 0.
@@ -99,7 +100,9 @@ npm.cmd run build:pages
 ```
 
 On Linux/macOS: `BACKEND_URL=https://your-backend.example npm run build:pages`.
-The URL must be supplied explicitly. For a local deployment preview, use
+Without `BACKEND_URL`, the build uses the URL configured in `index.html`:
+`https://algorithm-visualizer-pq4m.onrender.com`. You can simply run
+`npm.cmd run build:pages`. For a local deployment preview, use
 `http://127.0.0.1:5000`, then serve `dist` with
 `python -m http.server 5174 --bind 127.0.0.1 --directory dist`.
 

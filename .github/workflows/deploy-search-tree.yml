@@ -4,6 +4,7 @@ on:
     inputs:
       backend_url:
         description: HTTPS backend base URL
+        default: https://algorithm-visualizer-pq4m.onrender.com
         required: true
         type: string
 permissions:

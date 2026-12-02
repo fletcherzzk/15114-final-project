@@ -4,13 +4,15 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 function build(backendUrl = process.env.BACKEND_URL) {
-  const url = new URL(backendUrl); // Require explicit configuration.
+  const sourceHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const defaultUrl = sourceHtml.match(/id="backend-url"[^>]*value="([^"]+)"/)[1];
+  const url = new URL(backendUrl || defaultUrl);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
     throw new Error('BACKEND_URL must be an HTTP(S) base URL without credentials, query, or fragment.');
   }
   const directory = __dirname;
   const output = path.join(directory, 'dist');
-  let html = fs.readFileSync(path.join(directory, 'index.html'), 'utf8');
+  let html = sourceHtml;
   // Read the existing fixtures without starting a worker or running a solver.
   const context = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(directory, 'local-computation.js'), 'utf8'), context);
