@@ -1,3 +1,8 @@
+## AI tool used 
+Chatgpt 6.1 Sol
+I designed the algorithm by myself, and I wrote the comments for the test cases and algorithm by myself, so that all test logics are checked
+
+
 ## Brainstorming & graph visualizer
 
 1 我接下来写15114的final project，我的希望是给FPGA项目写个software implementation
